@@ -26,7 +26,7 @@ public class AppUser {
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
-  private Role role = Role.USER;
+  private Role role = Role.CITIZEN;
 
   @Column(nullable = false, updatable = false)
   private Instant createdAt = Instant.now();

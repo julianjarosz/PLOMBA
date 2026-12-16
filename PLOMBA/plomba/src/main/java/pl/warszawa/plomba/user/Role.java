@@ -1,6 +1,7 @@
 package pl.warszawa.plomba.user;
 
 public enum Role {
-  USER,
+  CITIZEN,
+  MANAGER,
   ADMIN
 }

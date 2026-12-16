@@ -65,7 +65,7 @@ class MeControllerTests {
         .perform(get("/api/me").header("Authorization", "Bearer " + accessToken))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.email").value("me@pw.edu.pl"))
-        .andExpect(jsonPath("$.role").value("USER"));
+        .andExpect(jsonPath("$.role").value("CITIZEN"));
   }
 
   @Test

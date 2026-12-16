@@ -39,16 +39,16 @@ class AuthServiceTests {
   }
 
   @Test
-  void newUserIsCreatedWithUserRole() {
+  void newUserIsCreatedWithCitizenRole() {
     AuthTokens tokens = authService.loginWithGoogle("google-token");
 
     AppUser user = users.findByGoogleId("google-123").orElseThrow();
-    assertThat(user.getRole()).isEqualTo(Role.USER);
+    assertThat(user.getRole()).isEqualTo(Role.CITIZEN);
     assertThat(user.getEmail()).isEqualTo("ala@pw.edu.pl");
 
     Jwt jwt = NimbusJwtDecoder.withSecretKey(jwtSigningKey).build().decode(tokens.accessToken());
     assertThat(jwt.getSubject()).isEqualTo(user.getId().toString());
-    assertThat(jwt.getClaimAsStringList("roles")).containsExactly("USER");
+    assertThat(jwt.getClaimAsStringList("roles")).containsExactly("CITIZEN");
     assertThat(tokens.refreshToken()).isNotBlank();
   }
 
