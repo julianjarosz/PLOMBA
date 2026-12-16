@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: plomba
+      POSTGRES_USER: plomba
+      POSTGRES_PASSWORD: plomba
+    ports:
+      - "5432:5432"
+    volumes:
+      - plomba-pgdata:/var/lib/postgresql/data
+
+volumes:
+  plomba-pgdata:
