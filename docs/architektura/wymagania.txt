@@ -1,0 +1,131 @@
+US-01 – Mieszkaniec
+Jako mieszkaniec chciałbym móc szybko i wygodnie zgłaszać drobne usterki oraz zaniedbane miejsca w mojej okolicy, aby nawet niewielkie problemy, które nie są traktowane priorytetowo przez standardowe systemy zgłoszeń, miały szansę zostać zauważone i rozwiązane.
+US-02 – Artysta / twórca
+Jako artysta chciałbym móc łatwo znajdować niezagospodarowane lub zaniedbane przestrzenie miejskie, które nadają się do realizacji projektów artystycznych, oraz sprawnie uzyskiwać zgodę na ich wykorzystanie, aby móc legalnie realizować swoje pomysły bez konieczności przechodzenia przez skomplikowane procedury.
+US-03 – Zarządca
+Jako zarządca przestrzeni miejskiej chciałbym korzystać z systemu, który automatycznie porządkuje i pomaga priorytetyzować zgłoszenia dotyczące drobnych usterek oraz kojarzy zatwierdzone zadania z odpowiednimi wykonawcami, aby efektywniej zarządzać utrzymaniem przestrzeni miejskiej.
+US-04 – Wykonawca
+Jako lokalny wykonawca chciałbym móc przeglądać drobne zlecenia w mojej okolicy, które odpowiadają moim umiejętnościom i specjalizacji, aby móc podejmować się dodatkowych prac i pozyskiwać nowych klientów.
+US-05 – Wolontariusz
+Jako osoba chętna do działania społecznego chciałbym móc znajdować inicjatywy i zadania wymagające pomocy w mojej okolicy, aby móc angażować się w poprawę lokalnej przestrzeni i mieć realny wpływ na wygląd mojego otoczenia.
+US-06 – Mieszkaniec
+Jako mieszkaniec zgłaszający problem chciałbym móc śledzić postęp realizacji swojego zgłoszenia i otrzymywać informacje o zmianach jego statusu, aby wiedzieć, czy ktoś się nim zajmuje i na jakim etapie znajduje się jego rozwiązanie.
+US-07 – Zarządca
+Jako zarządca przestrzeni miejskiej chciałbym móc określać, jakie działania mieszkańcy mogą wykonywać samodzielnie w poszczególnych lokalizacjach, aby umożliwić realizację oddolnych inicjatyw przy jednoczesnym zachowaniu kontroli nad bezpieczeństwem i stanem zarządzanej przestrzeni.
+US-08 – Zarządca
+Jako zarządca przestrzeni miejskiej chciałbym móc łączyć kilka drobnych zgłoszeń dotyczących tej samej lokalizacji lub podobnych problemów w jedno większe zadanie, aby ograniczyć koszty organizacyjne, usprawnić planowanie prac i zwiększyć efektywność ich realizacji.
+US-09 – Artysta
+Jako artysta chciałbym mieć dostęp do informacji o ograniczeniach, warunkach i zasadach zagospodarowania poszczególnych przestrzeni miejskich, aby móc przygotowywać projekty dostosowane do specyfiki miejsca i zwiększyć szanse na uzyskanie zgody na ich realizację.
+
+
+Wymagania funkcjonalne:
+
+Mieszkaniec:
+ID
+Priorytet
+Wymaganie
+WF-M1
+Must
+Tworzenie zgłoszeń miejsc, w których można coś zrobić
+WF-M2
+Must
+Dodawanie zdjęć do zgłoszeń
+WF-M3
+Must
+Dodawanie opisu do zgłoszeń
+WF-M4
+Must
+Dodawanie lokalizacji do zgłoszeń
+WF-M5
+Should
+Śledzenie statusu zgłoszenia
+WF-M6
+Should
+Przeglądanie wszystkich utworzonych zgłoszeń
+WF-M7
+Should
+Filtrowanie zgłoszeń po lokalizacji
+WF-M8
+Should
+Upvoting lub downvoting zgłoszeń
+WF-M9
+Could
+Przeglądanie ukończonych projektów artystów
+WF-M10
+Could
+Wspieranie profilów artystów
+WF-M11
+Could
+Prowadzenie dyskusji pod zgłoszeniami
+
+
+Artysta:
+ID
+Priorytet
+Wymaganie
+WF-A1
+Must
+Przeglądanie przestrzeni do zagospodarowania
+WF-A2
+Must
+Filtrowanie przestrzeni na podstawie lokalizacji oraz wyników głosowań
+WF-A3
+Must
+Dodawanie propozycji zagospodarowania
+WF-A4
+Should
+Dodawanie wizualizacji projektu
+WF-A5
+Should
+Śledzenie statusu swoich projektów
+WF-A6
+Could
+Inicjalizacja komunikacji / negocjacji dotyczących pomysłu
+WF-A7
+Could
+Dodawanie do profilu potwierdzonych uprawnień
+
+
+Zarządca:
+ID
+Priorytet
+Wymaganie
+WF-Z1
+Must
+Przeglądanie zgłoszeń, które przekroczą próg głosów
+WF-Z2
+Must
+Akceptowanie i odrzucanie zgłoszeń
+WF-Z3
+Must
+Wprowadzanie korekt w zgłoszeniach
+WF-Z4
+Must
+Wydawanie zgód i pozwoleń
+
+
+System:
+
+ID
+Priorytet
+Wymaganie
+WF-S1
+Should
+Odrzucanie nieprawidłowych zgłoszeń (na przykład bez zdjęć, niezwiązanych z celem aplikacji)
+WF-S2
+Should
+Klasyfikowanie zgłoszeń
+WF-S3
+Should
+Nakładanie projektu 2D na zdjęcie
+WF-S4
+Could
+Ocenianie wymiarów miejsc
+WF-S5
+Could
+Ocena właściciela zgłoszonego fragmentu (miasto/podmiot prywatny)
+WF-S6
+Could
+Grupowanie podobnych zgłoszeń w jednej lokalizacji w pojedyncze, większe zadania, które mogą być oddelegowane większemu podmiotowi
+
+
