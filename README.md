@@ -1,5 +1,8 @@
 # PLOMBA
 
+Architecture diagrams (C4): https://julianjarosz.github.io/PLOMBA/
+The model lives in [`docs/architektura/`](docs/architektura/) and the page is rebuilt automatically on every push to `main`.
+
 We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e.g. `feat: add appointment endpoint`.
 After cloning, run `git config core.hooksPath .githooks`. Java code will be formatted automatically on commit, and Jenkins additionally checks formatting.
 The hook formats the staged files. If you staged only part of a file, it will ask you to stage the whole file or stash the remaining changes.
