@@ -1,0 +1,338 @@
+openapi: 3.1.0
+info:
+  title: PLOMBA API
+  version: 0.1.0
+  description: |
+    Every error response uses `application/problem+json` (RFC 9457) with an extra `code` field.
+    The frontend should branch on `code`, not on `detail`.
+servers:
+  - url: http://localhost:8080
+    description: Local backend (iOS simulator)
+  - url: http://10.0.2.2:8080
+    description: Local backend from the Android emulator
+tags:
+  - name: auth
+    description: Google sign-in and session tokens
+  - name: users
+    description: Signed-in user
+security:
+  - bearerAuth: []
+
+paths:
+  /api/auth/google:
+    post:
+      tags: [auth]
+      operationId: loginWithGoogle
+      summary: Sign in with a Google ID token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginRequest'
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokens'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Google did not confirm the ID token
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                INVALID_GOOGLE_TOKEN:
+                  $ref: '#/components/examples/InvalidGoogleToken'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshTokens
+      summary: Exchange a refresh token for a new token pair
+      description: The refresh token sent here stops working. Store the new one from the response.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: New token pair
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokens'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Refresh token is unknown, already used, revoked or expired; sign in again
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                INVALID_REFRESH_TOKEN:
+                  $ref: '#/components/examples/InvalidRefreshToken'
+                REFRESH_TOKEN_EXPIRED:
+                  $ref: '#/components/examples/RefreshTokenExpired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Revoke a refresh token
+      description: Returns 204 also when the refresh token is unknown.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '204':
+          description: Signed out
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/me:
+    get:
+      tags: [users]
+      operationId: getCurrentUser
+      summary: Get the signed-in user
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          description: Access token is missing or invalid, or the user no longer exists
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWWAuthenticate'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  $ref: '#/components/examples/AuthenticationRequired'
+                INVALID_ACCESS_TOKEN:
+                  $ref: '#/components/examples/InvalidAccessToken'
+                USER_NOT_FOUND:
+                  $ref: '#/components/examples/UserNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  headers:
+    WWWAuthenticate:
+      schema:
+        type: string
+      example: Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt"
+
+  schemas:
+    GoogleLoginRequest:
+      type: object
+      required: [idToken]
+      properties:
+        idToken:
+          type: string
+          minLength: 1
+
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          minLength: 1
+
+    AuthTokens:
+      type: object
+      required: [accessToken, refreshToken, expiresIn, tokenType]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+          description: Access token lifetime in seconds
+          example: 900
+        tokenType:
+          type: string
+          const: Bearer
+
+    MeResponse:
+      type: object
+      required: [id, email, name, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: [string, 'null']
+        role:
+          $ref: '#/components/schemas/Role'
+
+    Role:
+      type: string
+      enum: [CITIZEN, MANAGER, ADMIN]
+
+    ErrorCode:
+      type: string
+      enum:
+        - TOKEN_REQUIRED
+        - INVALID_GOOGLE_TOKEN
+        - INVALID_REFRESH_TOKEN
+        - REFRESH_TOKEN_EXPIRED
+        - AUTHENTICATION_REQUIRED
+        - INVALID_ACCESS_TOKEN
+        - USER_NOT_FOUND
+        - ACCESS_DENIED
+        - INTERNAL_ERROR
+        - BAD_REQUEST
+        - NOT_FOUND
+        - METHOD_NOT_ALLOWED
+
+    Problem:
+      type: object
+      required: [status, code]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          example: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+
+  responses:
+    BadRequest:
+      description: Missing token or malformed request body
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            TOKEN_REQUIRED:
+              $ref: '#/components/examples/TokenRequired'
+            BAD_REQUEST:
+              $ref: '#/components/examples/BadRequest'
+    InternalError:
+      description: Unexpected server error
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            INTERNAL_ERROR:
+              $ref: '#/components/examples/InternalError'
+
+  examples:
+    TokenRequired:
+      value:
+        type: about:blank
+        title: Bad Request
+        status: 400
+        detail: Token is required
+        instance: /api/auth/google
+        code: TOKEN_REQUIRED
+    BadRequest:
+      value:
+        type: about:blank
+        title: Bad Request
+        status: 400
+        detail: Failed to read request
+        instance: /api/auth/google
+        code: BAD_REQUEST
+    InvalidGoogleToken:
+      value:
+        type: about:blank
+        title: Unauthorized
+        status: 401
+        detail: Invalid Google ID token
+        instance: /api/auth/google
+        code: INVALID_GOOGLE_TOKEN
+    InvalidRefreshToken:
+      value:
+        type: about:blank
+        title: Unauthorized
+        status: 401
+        detail: Invalid refresh token
+        instance: /api/auth/refresh
+        code: INVALID_REFRESH_TOKEN
+    RefreshTokenExpired:
+      value:
+        type: about:blank
+        title: Unauthorized
+        status: 401
+        detail: Refresh token expired
+        instance: /api/auth/refresh
+        code: REFRESH_TOKEN_EXPIRED
+    AuthenticationRequired:
+      value:
+        type: about:blank
+        title: Unauthorized
+        status: 401
+        detail: Authentication is required
+        instance: /api/me
+        code: AUTHENTICATION_REQUIRED
+    InvalidAccessToken:
+      value:
+        type: about:blank
+        title: Unauthorized
+        status: 401
+        detail: Access token is invalid or expired
+        instance: /api/me
+        code: INVALID_ACCESS_TOKEN
+    UserNotFound:
+      value:
+        type: about:blank
+        title: Unauthorized
+        status: 401
+        detail: User no longer exists
+        instance: /api/me
+        code: USER_NOT_FOUND
+    InternalError:
+      value:
+        type: about:blank
+        title: Internal Server Error
+        status: 500
+        detail: Unexpected server error
+        instance: /api/me
+        code: INTERNAL_ERROR
