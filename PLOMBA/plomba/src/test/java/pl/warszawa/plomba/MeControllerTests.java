@@ -3,6 +3,7 @@ package pl.warszawa.plomba;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -10,6 +11,8 @@ import com.jayway.jsonpath.JsonPath;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
+import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +34,7 @@ import pl.warszawa.plomba.auth.GoogleIdTokenVerifier.GoogleUser;
 class MeControllerTests {
 
   @Autowired MockMvc mockMvc;
+  @Autowired SecretKey jwtSigningKey;
 
   @MockitoBean GoogleIdTokenVerifier googleVerifier;
 
@@ -41,7 +45,11 @@ class MeControllerTests {
 
   @Test
   void meWithoutTokenReturns401() throws Exception {
-    mockMvc.perform(get("/api/me")).andExpect(status().isUnauthorized());
+    mockMvc
+        .perform(get("/api/me"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"))
+        .andExpect(header().exists("WWW-Authenticate"));
   }
 
   @Test
@@ -89,6 +97,28 @@ class MeControllerTests {
 
     mockMvc
         .perform(get("/api/me").header("Authorization", "Bearer " + forged))
-        .andExpect(status().isUnauthorized());
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("INVALID_ACCESS_TOKEN"));
+  }
+
+  @Test
+  void tokenForUnknownUserReturnsUserNotFound() throws Exception {
+    JwtClaimsSet claims =
+        JwtClaimsSet.builder()
+            .issuer("plomba")
+            .subject(UUID.randomUUID().toString())
+            .expiresAt(Instant.now().plusSeconds(600))
+            .claim("roles", List.of("CITIZEN"))
+            .build();
+    String token =
+        NimbusJwtEncoder.withSecretKey(jwtSigningKey)
+            .build()
+            .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+            .getTokenValue();
+
+    mockMvc
+        .perform(get("/api/me").header("Authorization", "Bearer " + token))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("USER_NOT_FOUND"));
   }
 }
