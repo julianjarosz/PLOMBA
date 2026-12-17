@@ -8,6 +8,8 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
         zarzadca = person "Zarządca przestrzeni" "Ma uprawnienia prawne: wydaje zgody na realizację projektów i określa dozwolone działania w lokalizacjach. Nie zarządza aplikacją."
 
         plomba = softwareSystem "Plomba" "Zbiera zgłoszenia i projekty, prowadzi wieloetapowy workflow z rolami, przechowuje rejestr operacji i decyzji." {
+            # rejestr ADR
+            !adrs adrs
 
             mobile = container "Aplikacja mobilna" "Jedyny kanał mieszkańca: zgłoszenia ze zdjęciem i lokalizacją, głosowanie, projekty, status." "React Native, TypeScript" "Mobile"
             web = container "Aplikacja webowa" "Panel administratora i zarządcy: weryfikacja, korekty, zgody, użytkownicy. Mapa zgłoszeń." "React, TypeScript" "Web Browser"
@@ -113,6 +115,56 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
         plomba.ai -> plomba.broker "Odbiera zadania, publikuje wyniki analizy" "AMQP"
         plomba.ai -> plomba.pliki "Odczytuje zdjęcia, zapisuje nakładki" "S3 API"
         plomba.ai -> dostawcaAi "Wysyła zapytania do modelu (opcjonalnie)" "HTTPS"
+
+        # Schemat wdrożenia
+        produkcja = deploymentEnvironment "Produkcja" {
+
+            telefon = deploymentNode "Telefon mieszkańca" "Aplikacja instalowana na telefonie." "iOS / Android" {
+                mobileI = containerInstance plomba.mobile
+            }
+
+            przegladarka = deploymentNode "Komputer administratora lub zarządcy" "Panel w przeglądarce, pliki pobierane z serwera." "Przeglądarka internetowa" {
+                webI = containerInstance plomba.web
+            }
+
+            ovh = deploymentNode "OVHcloud" "Dostawca serwera." "Chmura" {
+                tags "Dostawca"
+                vps = deploymentNode "Serwer VPS" "6 vCPU, 12 GB RAM. Firewall ufw i fail2ban: otwarte tylko porty 22, 80, 443." "Ubuntu LTS" {
+                    docker = deploymentNode "Docker" "Wszystkie usługi jako kontenery, uruchamiane przez Docker Compose." "Docker Engine" {
+                        proxy = infrastructureNode "Reverse proxy" "Jedyny punkt wejścia: HTTPS (Let's Encrypt), routing domen, limit rozmiaru plików, serwuje pliki aplikacji webowej." "Caddy" {
+                            tags "Proxy"
+                        }
+                        apiI = containerInstance plomba.api
+                        zdjeciaI = containerInstance plomba.zdjecia
+                        aiI = containerInstance plomba.ai
+                        brokerI = containerInstance plomba.broker
+                        dbI = containerInstance plomba.db
+                        plikiI = containerInstance plomba.pliki
+                        jenkins = infrastructureNode "Jenkins" "CI: buduje, testuje i wdraża nowe wersje. Pobiera kod z GitHuba." "Jenkins LTS"
+                        nexus = infrastructureNode "Nexus" "Repozytorium Mavena: wersje aplikacji i biblioteki." "Sonatype Nexus"
+
+                        proxy -> apiI "Przekazuje zapytania API" "HTTP"
+                        proxy -> zdjeciaI "Przekazuje wysyłanie i pobieranie zdjęć" "HTTP"
+                        proxy -> jenkins "Udostępnia panel" "HTTP"
+                        proxy -> nexus "Udostępnia panel" "HTTP"
+                        jenkins -> nexus "Publikuje paczki .jar" "HTTP"
+                        jenkins -> apiI "Wdraża nową wersję" "Docker Compose"
+                    }
+                }
+            }
+
+            zewnetrzne = deploymentNode "Usługi zewnętrzne" "Systemy innych dostawców." "Internet" {
+                tags "Dostawca"
+                idpI = softwareSystemInstance idp
+                mapyI = softwareSystemInstance mapy
+                rejestrI = softwareSystemInstance rejestr
+                emailI = softwareSystemInstance powiadomienia
+                dostawcaAiI = softwareSystemInstance dostawcaAi
+                w19115I = softwareSystemInstance w19115
+            }
+        }
+        produkcja.telefon.mobileI -> produkcja.ovh.vps.docker.proxy "Wysyła zapytania i zdjęcia" "HTTPS"
+        produkcja.przegladarka.webI -> produkcja.ovh.vps.docker.proxy "Pobiera panel, wysyła zapytania" "HTTPS"
     }
 
     views {
@@ -140,6 +192,21 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
             exclude "plomba.mobile -> idp"
             exclude "plomba.web -> mapy"
             exclude "plomba.mobile -> mapy"
+        }
+
+        deployment plomba "Produkcja" "C4-Wdrozenie" "Docelowe wdrożenie na jednym serwerze VPS. Usługi zewnętrzne (logowanie, mapy, e-mail, AI, 19115) – zob. C1 i C2. Obecnie Jenkins i Nexus działają tymczasowo na maszynie w Azure." {
+            include *
+            exclude "produkcja.telefon.mobileI -> produkcja.ovh.vps.docker.apiI"
+            exclude "produkcja.telefon.mobileI -> produkcja.ovh.vps.docker.zdjeciaI"
+            exclude "produkcja.przegladarka.webI -> produkcja.ovh.vps.docker.apiI"
+            exclude "produkcja.przegladarka.webI -> produkcja.ovh.vps.docker.zdjeciaI"
+            exclude produkcja.zewnetrzne.idpI
+            exclude produkcja.zewnetrzne.mapyI
+            exclude produkcja.zewnetrzne.rejestrI
+            exclude produkcja.zewnetrzne.emailI
+            exclude produkcja.zewnetrzne.dostawcaAiI
+            exclude produkcja.zewnetrzne.w19115I
+            autolayout tb
         }
 
         styles {
@@ -184,6 +251,23 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
             element "Optional" {
                 border Dashed
             }
+            element "Deployment Node" {
+                stroke #888888
+                strokeWidth 2
+            }
+            element "Infrastructure Node" {
+                background #e0e0e0
+                color #000000
+            }
+            element "Proxy" {
+                shape Ellipse
+            }
+            element "Dostawca" {
+                border dotted
+            }
         }
+    }
+    configuration {
+        scope softwaresystem
     }
 }
