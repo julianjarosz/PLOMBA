@@ -1,0 +1,39 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer     # certyfiakty HTTPS
+metadata:
+  name: letsencrypt     # cert manager musi odnawiać co 90 dni - trzeba zainstalować
+spec:
+  acme:   # protokół kmuniakcji z Lets Encrypt
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: EMAIL    # placeholder
+    privateKeySecretRef:
+      name: letsencrypt-account     # klucz w secret
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: plomba
+  namespace: plomba
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - HOST    #placeholder for server address
+      secretName: plomba-tls
+  rules:
+    - host: HOST
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 80
