@@ -7,6 +7,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -21,6 +24,20 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   ResponseEntity<ProblemDetail> handleUnexpected(Exception ex) {
     log.error("Unexpected error", ex);
     return toResponse(new ApiException(ErrorCode.INTERNAL_ERROR, ex));
+  }
+
+  @ExceptionHandler(AuthenticationException.class)
+  ResponseEntity<ProblemDetail> handleAuthentication(AuthenticationException ex) {
+    ErrorCode code =
+        ex instanceof InvalidBearerTokenException
+            ? ErrorCode.INVALID_ACCESS_TOKEN
+            : ErrorCode.AUTHENTICATION_REQUIRED;
+    return toResponse(new ApiException(code));
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
+    return toResponse(new ApiException(ErrorCode.ACCESS_DENIED));
   }
 
   @Override
