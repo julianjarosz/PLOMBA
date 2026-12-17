@@ -6,8 +6,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 import pl.warszawa.plomba.auth.AuthService.AuthTokens;
+import pl.warszawa.plomba.error.ApiException;
+import pl.warszawa.plomba.error.ErrorCode;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -37,7 +38,7 @@ public class AuthController {
 
   private static String required(String value) {
     if (value == null || value.isBlank()) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token is required");
+      throw new ApiException(ErrorCode.TOKEN_REQUIRED);
     }
     return value;
   }

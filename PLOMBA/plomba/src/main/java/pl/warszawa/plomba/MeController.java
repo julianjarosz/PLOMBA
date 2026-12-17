@@ -1,12 +1,12 @@
 package pl.warszawa.plomba;
 
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
+import pl.warszawa.plomba.error.ApiException;
+import pl.warszawa.plomba.error.ErrorCode;
 import pl.warszawa.plomba.user.AppUser;
 import pl.warszawa.plomba.user.Role;
 import pl.warszawa.plomba.user.UserRepository;
@@ -25,7 +25,7 @@ public class MeController {
     AppUser user =
         users
             .findById(UUID.fromString(jwt.getSubject()))
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+            .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
     return new MeResponse(user.getId(), user.getEmail(), user.getName(), user.getRole());
   }
 

@@ -8,7 +8,6 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -17,8 +16,9 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import pl.warszawa.plomba.auth.GoogleIdTokenVerifier.GoogleUser;
+import pl.warszawa.plomba.error.ApiException;
+import pl.warszawa.plomba.error.ErrorCode;
 import pl.warszawa.plomba.user.AppUser;
 import pl.warszawa.plomba.user.UserRepository;
 
@@ -68,12 +68,10 @@ public class AuthService {
     RefreshToken token =
         refreshTokens
             .findByTokenHash(hash(rawRefreshToken))
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid refresh token"));
+            .orElseThrow(() -> new ApiException(ErrorCode.INVALID_REFRESH_TOKEN));
     refreshTokens.delete(token);
     if (token.isExpired(Instant.now())) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token expired");
+      throw new ApiException(ErrorCode.REFRESH_TOKEN_EXPIRED);
     }
     return issueTokens(token.getUser());
   }
