@@ -1,0 +1,31 @@
+package pl.warszawa.plomba.error;
+
+import org.springframework.http.HttpStatus;
+
+public enum ErrorCode {
+  TOKEN_REQUIRED(HttpStatus.BAD_REQUEST, "Token is required"),
+  INVALID_GOOGLE_TOKEN(HttpStatus.UNAUTHORIZED, "Invalid Google ID token"),
+  INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "Invalid refresh token"),
+  REFRESH_TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "Refresh token expired"),
+  AUTHENTICATION_REQUIRED(HttpStatus.UNAUTHORIZED, "Authentication is required"),
+  INVALID_ACCESS_TOKEN(HttpStatus.UNAUTHORIZED, "Access token is invalid or expired"),
+  USER_NOT_FOUND(HttpStatus.UNAUTHORIZED, "User no longer exists"),
+  ACCESS_DENIED(HttpStatus.FORBIDDEN, "Access denied"),
+  INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error");
+
+  private final HttpStatus status;
+  private final String message;
+
+  ErrorCode(HttpStatus status, String message) {
+    this.status = status;
+    this.message = message;
+  }
+
+  public HttpStatus status() {
+    return status;
+  }
+
+  public String message() {
+    return message;
+  }
+}
