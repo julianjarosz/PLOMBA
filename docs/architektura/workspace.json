@@ -5,9 +5,7 @@
   "description" : "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w przestrzeni miejskiej Warszawy",
   "documentation" : { },
   "id" : 1,
-  "lastModifiedAgent" : "structurizr/diagrams/d7f8f483-b974-471a-9d0d-19f8ead92dc7",
-  "lastModifiedDate" : "2026-12-17T10:06:27Z",
-  "lastModifiedUser" : "1410317327",
+  "lastModifiedDate" : "2026-12-17T11:18:22Z",
   "model" : {
     "deploymentNodes" : [ {
       "containerInstances" : [ {
@@ -20,36 +18,36 @@
         },
         "relationships" : [ {
           "description" : "Wywołuje",
-          "destinationId" : "98",
-          "id" : "99",
+          "destinationId" : "107",
+          "id" : "108",
           "linkedRelationshipId" : "37",
           "sourceId" : "90",
           "technology" : "JSON/HTTPS"
         }, {
           "description" : "Wysyła i pobiera zdjęcia",
-          "destinationId" : "101",
-          "id" : "102",
+          "destinationId" : "111",
+          "id" : "112",
           "linkedRelationshipId" : "39",
           "sourceId" : "90",
           "technology" : "HTTPS"
         }, {
           "description" : "Loguje użytkownika",
-          "destinationId" : "118",
-          "id" : "119",
+          "destinationId" : "129",
+          "id" : "130",
           "linkedRelationshipId" : "41",
           "sourceId" : "90",
           "technology" : "OIDC"
         }, {
           "description" : "Pobiera kafelki mapy",
-          "destinationId" : "122",
-          "id" : "123",
+          "destinationId" : "133",
+          "id" : "134",
           "linkedRelationshipId" : "44",
           "sourceId" : "90",
           "technology" : "HTTPS"
         }, {
           "description" : "Wysyła zapytania i zdjęcia",
-          "destinationId" : "96",
-          "id" : "134",
+          "destinationId" : "102",
+          "id" : "145",
           "sourceId" : "90",
           "tags" : "Relationship",
           "technology" : "HTTPS"
@@ -77,36 +75,36 @@
         },
         "relationships" : [ {
           "description" : "Wywołuje",
-          "destinationId" : "98",
-          "id" : "100",
+          "destinationId" : "107",
+          "id" : "109",
           "linkedRelationshipId" : "38",
           "sourceId" : "92",
           "technology" : "JSON/HTTPS"
         }, {
           "description" : "Wysyła i pobiera zdjęcia",
-          "destinationId" : "101",
-          "id" : "103",
+          "destinationId" : "111",
+          "id" : "113",
           "linkedRelationshipId" : "40",
           "sourceId" : "92",
           "technology" : "HTTPS"
         }, {
           "description" : "Loguje użytkownika",
-          "destinationId" : "118",
-          "id" : "120",
+          "destinationId" : "129",
+          "id" : "131",
           "linkedRelationshipId" : "43",
           "sourceId" : "92",
           "technology" : "OIDC"
         }, {
           "description" : "Pobiera kafelki mapy",
-          "destinationId" : "122",
-          "id" : "124",
+          "destinationId" : "133",
+          "id" : "135",
           "linkedRelationshipId" : "46",
           "sourceId" : "92",
           "technology" : "HTTPS"
         }, {
           "description" : "Pobiera panel, wysyła zapytania",
-          "destinationId" : "96",
-          "id" : "135",
+          "destinationId" : "102",
+          "id" : "146",
           "sourceId" : "92",
           "tags" : "Relationship",
           "technology" : "HTTPS"
@@ -126,261 +124,394 @@
     }, {
       "children" : [ {
         "children" : [ {
-          "children" : [ {
-            "containerInstances" : [ {
-              "containerId" : "7",
-              "environment" : "Produkcja",
-              "id" : "98",
-              "instanceId" : 1,
-              "properties" : {
-                "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.app.apiI"
-              },
-              "relationships" : [ {
-                "description" : "Publikuje zadania, odbiera wyniki",
-                "destinationId" : "105",
-                "id" : "106",
-                "linkedRelationshipId" : "48",
-                "sourceId" : "98",
-                "technology" : "AMQP"
-              }, {
-                "description" : "Czyta i zapisuje",
-                "destinationId" : "109",
-                "id" : "110",
-                "linkedRelationshipId" : "47",
-                "sourceId" : "98",
-                "technology" : "JDBC"
-              }, {
-                "description" : "Weryfikuje tokeny",
-                "destinationId" : "118",
-                "id" : "121",
-                "linkedRelationshipId" : "49",
-                "sourceId" : "98",
-                "technology" : "OIDC/JWKS"
-              }, {
-                "description" : "Geokoduje adresy",
-                "destinationId" : "122",
-                "id" : "125",
-                "linkedRelationshipId" : "50",
-                "sourceId" : "98",
-                "technology" : "HTTPS"
-              }, {
-                "description" : "Sprawdza właściciela terenu",
-                "destinationId" : "126",
-                "id" : "127",
-                "linkedRelationshipId" : "51",
-                "sourceId" : "98",
-                "technology" : "HTTPS"
-              }, {
-                "description" : "Wysyła e-maile o zmianie statusu",
-                "destinationId" : "128",
-                "id" : "129",
-                "linkedRelationshipId" : "53",
-                "sourceId" : "98",
-                "technology" : "SMTP"
-              }, {
-                "description" : "Przekazuje zgłoszenia (adapter)",
-                "destinationId" : "132",
-                "id" : "133",
-                "linkedRelationshipId" : "55",
-                "sourceId" : "98",
-                "technology" : "HTTPS"
-              } ],
-              "tags" : "Container Instance"
-            }, {
-              "containerId" : "21",
-              "environment" : "Produkcja",
-              "id" : "101",
-              "instanceId" : 1,
-              "properties" : {
-                "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.app.zdjeciaI"
-              },
-              "relationships" : [ {
-                "description" : "Odbiera zadania, publikuje wyniki przetwarzania",
-                "destinationId" : "105",
-                "id" : "107",
-                "linkedRelationshipId" : "83",
-                "sourceId" : "101",
-                "technology" : "AMQP"
-              }, {
-                "description" : "Zapisuje i odczytuje pliki",
-                "destinationId" : "111",
-                "id" : "112",
-                "linkedRelationshipId" : "84",
-                "sourceId" : "101",
-                "technology" : "S3 API"
-              } ],
-              "tags" : "Container Instance"
-            }, {
-              "containerId" : "22",
-              "environment" : "Produkcja",
-              "id" : "104",
-              "instanceId" : 1,
-              "properties" : {
-                "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.app.aiI"
-              },
-              "relationships" : [ {
-                "description" : "Odbiera zadania, publikuje wyniki analizy",
-                "destinationId" : "105",
-                "id" : "108",
-                "linkedRelationshipId" : "85",
-                "sourceId" : "104",
-                "technology" : "AMQP"
-              }, {
-                "description" : "Odczytuje zdjęcia, zapisuje nakładki",
-                "destinationId" : "111",
-                "id" : "113",
-                "linkedRelationshipId" : "86",
-                "sourceId" : "104",
-                "technology" : "S3 API"
-              }, {
-                "description" : "Wysyła zapytania do modelu (opcjonalnie)",
-                "destinationId" : "130",
-                "id" : "131",
-                "linkedRelationshipId" : "87",
-                "sourceId" : "104",
-                "technology" : "HTTPS"
-              } ],
-              "tags" : "Container Instance"
-            }, {
-              "containerId" : "20",
-              "environment" : "Produkcja",
-              "id" : "105",
-              "instanceId" : 1,
-              "properties" : {
-                "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.app.brokerI"
-              },
-              "tags" : "Container Instance"
-            }, {
-              "containerId" : "23",
-              "environment" : "Produkcja",
-              "id" : "109",
-              "instanceId" : 1,
-              "properties" : {
-                "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.app.dbI"
-              },
-              "tags" : "Container Instance"
-            }, {
-              "containerId" : "24",
-              "environment" : "Produkcja",
-              "id" : "111",
-              "instanceId" : 1,
-              "properties" : {
-                "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.app.plikiI"
-              },
-              "tags" : "Container Instance"
-            } ],
-            "description" : "Izolowana sieć Dockera dla usług Plomby.",
-            "environment" : "Produkcja",
-            "id" : "97",
-            "instances" : "1",
-            "name" : "Sieć aplikacji",
-            "properties" : {
-              "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.app"
-            },
-            "tags" : "Element,Deployment Node",
-            "technology" : "Docker network"
-          }, {
-            "description" : "Izolowana sieć Dockera dla narzędzi CI, z limitami pamięci i procesora, wdrażanie przez SSH.",
-            "environment" : "Produkcja",
-            "id" : "114",
-            "infrastructureNodes" : [ {
-              "description" : "CI: buduje, testuje i wdraża nowe wersje. Pobiera kod z GitHuba.",
-              "environment" : "Produkcja",
-              "id" : "115",
-              "name" : "Jenkins",
-              "properties" : {
-                "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.ci.jenkins"
-              },
-              "relationships" : [ {
-                "description" : "Pobiera biblioteki, publikuje i pobiera wersje .jar",
-                "destinationId" : "116",
-                "id" : "140",
-                "sourceId" : "115",
-                "tags" : "Relationship",
-                "technology" : "HTTP"
-              }, {
-                "description" : "Wdraża wersję z Nexusa przez SSH (użytkownik deploy)",
-                "destinationId" : "98",
-                "id" : "141",
-                "sourceId" : "115",
-                "tags" : "Relationship,SSH",
-                "technology" : "SSH"
-              } ],
-              "tags" : "Element,Infrastructure Node",
-              "technology" : "Jenkins LTS"
-            }, {
-              "description" : "Repozytorium Mavena: wersje aplikacji i biblioteki.",
-              "environment" : "Produkcja",
-              "id" : "116",
-              "name" : "Nexus",
-              "properties" : {
-                "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.ci.nexus"
-              },
-              "tags" : "Element,Infrastructure Node",
-              "technology" : "Sonatype Nexus"
-            } ],
-            "instances" : "1",
-            "name" : "Sieć CI",
-            "properties" : {
-              "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.ci"
-            },
-            "tags" : "Element,Deployment Node",
-            "technology" : "Docker network"
-          } ],
-          "description" : "Wszystkie usługi jako kontenery, uruchamiane przez Docker Compose.",
+          "description" : "Jenkins i Nexus uruchamiane przez Docker Compose (konfiguracja w repo, JCasC).",
           "environment" : "Produkcja",
           "id" : "95",
           "infrastructureNodes" : [ {
-            "description" : "Jedyny punkt wejścia: HTTPS (Let's Encrypt), routing domen, limit rozmiaru plików, serwuje pliki aplikacji webowej. Panele CI tylko z zaufanych adresów.",
+            "description" : "CI: buduje, testuje, tworzy obrazy Dockera i wdraża nowe wersje. Pobiera kod z GitHuba.",
             "environment" : "Produkcja",
             "id" : "96",
-            "name" : "Reverse proxy",
+            "name" : "Jenkins",
             "properties" : {
-              "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker.proxy"
+              "structurizr.dsl.identifier" : "produkcja.azure.vmCi.dockerCi.jenkins"
             },
             "relationships" : [ {
-              "description" : "Przekazuje zapytania API",
-              "destinationId" : "98",
-              "id" : "136",
+              "description" : "Pobiera biblioteki, publikuje wersje .jar i obrazy (tag: SHA commita)",
+              "destinationId" : "97",
+              "id" : "150",
               "sourceId" : "96",
               "tags" : "Relationship",
               "technology" : "HTTP"
             }, {
-              "description" : "Przekazuje wysyłanie i pobieranie zdjęć",
+              "description" : "Wdraża obraz o tagu SHA (kubectl set image), konto z RBAC",
               "destinationId" : "101",
-              "id" : "137",
+              "id" : "151",
               "sourceId" : "96",
-              "tags" : "Relationship",
-              "technology" : "HTTP"
-            }, {
-              "description" : "Udostępnia panel i webhook GitHuba",
-              "destinationId" : "115",
-              "id" : "138",
-              "sourceId" : "96",
-              "tags" : "Relationship",
-              "technology" : "HTTP"
-            }, {
-              "description" : "Udostępnia panel",
-              "destinationId" : "116",
-              "id" : "139",
-              "sourceId" : "96",
-              "tags" : "Relationship",
-              "technology" : "HTTP"
+              "tags" : "Relationship,Wdrozenie",
+              "technology" : "HTTPS, port 6443"
             } ],
-            "tags" : "Element,Infrastructure Node,Proxy",
-            "technology" : "Caddy"
+            "tags" : "Element,Infrastructure Node",
+            "technology" : "Jenkins LTS"
+          }, {
+            "description" : "Repozytorium artefaktów: biblioteki i wersje .jar (Maven) oraz obrazy Dockera oznaczone SHA commita (HTTPS).",
+            "environment" : "Produkcja",
+            "id" : "97",
+            "name" : "Nexus",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.azure.vmCi.dockerCi.nexus"
+            },
+            "tags" : "Element,Infrastructure Node",
+            "technology" : "Sonatype Nexus"
           } ],
           "instances" : "1",
           "name" : "Docker",
           "properties" : {
-            "structurizr.dsl.identifier" : "produkcja.ovh.vps.docker"
+            "structurizr.dsl.identifier" : "produkcja.azure.vmCi.dockerCi"
           },
           "tags" : "Element,Deployment Node",
-          "technology" : "Docker Engine"
+          "technology" : "Docker Compose"
         } ],
-        "description" : "6 vCPU, 12 GB RAM. Firewall ufw i fail2ban: otwarte tylko porty 22, 80, 443.",
+        "description" : "Włączana na czas pracy zespołu. Gdy jest wyłączona, produkcja działa dalej na pobranych obrazach. Statyczny publiczny adres IP. Port repozytorium Dockera (HTTPS) otwarty tylko dla adresu serwera produkcyjnego, panele tylko przez tunel SSH.",
         "environment" : "Produkcja",
         "id" : "94",
+        "instances" : "1",
+        "name" : "Maszyna wirtualna CI",
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.azure.vmCi"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Ubuntu LTS"
+      } ],
+      "description" : "Dostawca chmury.",
+      "environment" : "Produkcja",
+      "id" : "93",
+      "instances" : "1",
+      "name" : "Microsoft Azure",
+      "properties" : {
+        "structurizr.dsl.identifier" : "produkcja.azure"
+      },
+      "tags" : "Element,Deployment Node,Dostawca",
+      "technology" : "Chmura"
+    }, {
+      "children" : [ {
+        "children" : [ {
+          "children" : [ {
+            "children" : [ {
+              "environment" : "Produkcja",
+              "id" : "104",
+              "infrastructureNodes" : [ {
+                "description" : "Pliki aplikacji webowej (HTML, JS).",
+                "environment" : "Produkcja",
+                "id" : "105",
+                "name" : "Serwer plików panelu",
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.panelDep.panel"
+                },
+                "tags" : "Element,Infrastructure Node",
+                "technology" : "nginx"
+              } ],
+              "instances" : "1",
+              "name" : "Deployment panelu",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.panelDep"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes Deployment"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "7",
+                "environment" : "Produkcja",
+                "id" : "107",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.apiDep.apiI"
+                },
+                "relationships" : [ {
+                  "description" : "Publikuje zadania, odbiera wyniki",
+                  "destinationId" : "117",
+                  "id" : "118",
+                  "linkedRelationshipId" : "48",
+                  "sourceId" : "107",
+                  "technology" : "AMQP"
+                }, {
+                  "description" : "Czyta i zapisuje",
+                  "destinationId" : "122",
+                  "id" : "123",
+                  "linkedRelationshipId" : "47",
+                  "sourceId" : "107",
+                  "technology" : "JDBC"
+                }, {
+                  "description" : "Weryfikuje tokeny",
+                  "destinationId" : "129",
+                  "id" : "132",
+                  "linkedRelationshipId" : "49",
+                  "sourceId" : "107",
+                  "technology" : "OIDC/JWKS"
+                }, {
+                  "description" : "Geokoduje adresy",
+                  "destinationId" : "133",
+                  "id" : "136",
+                  "linkedRelationshipId" : "50",
+                  "sourceId" : "107",
+                  "technology" : "HTTPS"
+                }, {
+                  "description" : "Sprawdza właściciela terenu",
+                  "destinationId" : "137",
+                  "id" : "138",
+                  "linkedRelationshipId" : "51",
+                  "sourceId" : "107",
+                  "technology" : "HTTPS"
+                }, {
+                  "description" : "Wysyła e-maile o zmianie statusu",
+                  "destinationId" : "139",
+                  "id" : "140",
+                  "linkedRelationshipId" : "53",
+                  "sourceId" : "107",
+                  "technology" : "SMTP"
+                }, {
+                  "description" : "Przekazuje zgłoszenia (adapter)",
+                  "destinationId" : "143",
+                  "id" : "144",
+                  "linkedRelationshipId" : "55",
+                  "sourceId" : "107",
+                  "technology" : "HTTPS"
+                } ],
+                "tags" : "Container Instance"
+              } ],
+              "description" : "Dwie kopie: aktualizacja bez przerwy (rolling update), automatyczny restart po awarii.",
+              "environment" : "Produkcja",
+              "id" : "106",
+              "instances" : "2",
+              "name" : "Deployment API",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.apiDep"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes Deployment"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "21",
+                "environment" : "Produkcja",
+                "id" : "111",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.zdjeciaDep.zdjeciaI"
+                },
+                "relationships" : [ {
+                  "description" : "Odbiera zadania, publikuje wyniki przetwarzania",
+                  "destinationId" : "117",
+                  "id" : "119",
+                  "linkedRelationshipId" : "83",
+                  "sourceId" : "111",
+                  "technology" : "AMQP"
+                }, {
+                  "description" : "Zapisuje i odczytuje pliki",
+                  "destinationId" : "125",
+                  "id" : "126",
+                  "linkedRelationshipId" : "84",
+                  "sourceId" : "111",
+                  "technology" : "S3 API"
+                } ],
+                "tags" : "Container Instance"
+              } ],
+              "environment" : "Produkcja",
+              "id" : "110",
+              "instances" : "1",
+              "name" : "Deployment Serwisu zdjęć",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.zdjeciaDep"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes Deployment"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "22",
+                "environment" : "Produkcja",
+                "id" : "115",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.aiDep.aiI"
+                },
+                "relationships" : [ {
+                  "description" : "Odbiera zadania, publikuje wyniki analizy",
+                  "destinationId" : "117",
+                  "id" : "120",
+                  "linkedRelationshipId" : "85",
+                  "sourceId" : "115",
+                  "technology" : "AMQP"
+                }, {
+                  "description" : "Odczytuje zdjęcia, zapisuje nakładki",
+                  "destinationId" : "125",
+                  "id" : "127",
+                  "linkedRelationshipId" : "86",
+                  "sourceId" : "115",
+                  "technology" : "S3 API"
+                }, {
+                  "description" : "Wysyła zapytania do modelu (opcjonalnie)",
+                  "destinationId" : "141",
+                  "id" : "142",
+                  "linkedRelationshipId" : "87",
+                  "sourceId" : "115",
+                  "technology" : "HTTPS"
+                } ],
+                "tags" : "Container Instance"
+              } ],
+              "environment" : "Produkcja",
+              "id" : "114",
+              "instances" : "1",
+              "name" : "Deployment Serwisu AI",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.aiDep"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes Deployment"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "20",
+                "environment" : "Produkcja",
+                "id" : "117",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.brokerSts.brokerI"
+                },
+                "tags" : "Container Instance"
+              } ],
+              "description" : "Trwały wolumen.",
+              "environment" : "Produkcja",
+              "id" : "116",
+              "instances" : "1",
+              "name" : "StatefulSet RabbitMQ",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.brokerSts"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes StatefulSet"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "23",
+                "environment" : "Produkcja",
+                "id" : "122",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.dbSts.dbI"
+                },
+                "tags" : "Container Instance"
+              } ],
+              "description" : "Trwały wolumen. Schemat przez migracje Flyway przy starcie API.",
+              "environment" : "Produkcja",
+              "id" : "121",
+              "instances" : "1",
+              "name" : "StatefulSet PostgreSQL",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.dbSts"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes StatefulSet"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "24",
+                "environment" : "Produkcja",
+                "id" : "125",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.plikiSts.plikiI"
+                },
+                "tags" : "Container Instance"
+              } ],
+              "description" : "Trwały wolumen.",
+              "environment" : "Produkcja",
+              "id" : "124",
+              "instances" : "1",
+              "name" : "StatefulSet MinIO",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.plikiSts"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes StatefulSet"
+            } ],
+            "description" : "Usługi Plomby. NetworkPolicy: do bazy, kolejki i magazynu plików mają dostęp tylko usługi Plomby.",
+            "environment" : "Produkcja",
+            "id" : "103",
+            "instances" : "1",
+            "name" : "Namespace plomba",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns"
+            },
+            "tags" : "Element,Deployment Node",
+            "technology" : "Kubernetes namespace"
+          } ],
+          "description" : "Jednowęzłowy klaster.",
+          "environment" : "Produkcja",
+          "id" : "100",
+          "infrastructureNodes" : [ {
+            "description" : "Przyjmuje wdrożenia od Jenkinsa: konto jenkins-deployer (RBAC) może tylko podmieniać obrazy w namespace plomba. Pobiera obrazy z Nexusa (login w registries.yaml).",
+            "environment" : "Produkcja",
+            "id" : "101",
+            "name" : "API Kubernetesa",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.k8sApi"
+            },
+            "relationships" : [ {
+              "description" : "Pobiera obrazy kontenerów",
+              "destinationId" : "97",
+              "id" : "152",
+              "sourceId" : "101",
+              "tags" : "Relationship",
+              "technology" : "HTTPS"
+            }, {
+              "description" : "Podmienia kopie po kolei (rolling update)",
+              "destinationId" : "107",
+              "id" : "153",
+              "sourceId" : "101",
+              "tags" : "Relationship",
+              "technology" : "Kubernetes"
+            } ],
+            "tags" : "Element,Infrastructure Node",
+            "technology" : "k3s"
+          }, {
+            "description" : "Jedyny punkt wejścia: HTTPS (cert-manager, Let's Encrypt), routing domen, limit rozmiaru plików.",
+            "environment" : "Produkcja",
+            "id" : "102",
+            "name" : "Ingress",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ingress"
+            },
+            "relationships" : [ {
+              "description" : "Przekazuje pobieranie panelu",
+              "destinationId" : "105",
+              "id" : "147",
+              "sourceId" : "102",
+              "tags" : "Relationship",
+              "technology" : "HTTP"
+            }, {
+              "description" : "Przekazuje zapytania API (rozkłada na kopie)",
+              "destinationId" : "107",
+              "id" : "148",
+              "sourceId" : "102",
+              "tags" : "Relationship",
+              "technology" : "HTTP"
+            }, {
+              "description" : "Przekazuje wysyłanie i pobieranie zdjęć",
+              "destinationId" : "111",
+              "id" : "149",
+              "sourceId" : "102",
+              "tags" : "Relationship",
+              "technology" : "HTTP"
+            } ],
+            "tags" : "Element,Infrastructure Node,Proxy",
+            "technology" : "Traefik"
+          } ],
+          "instances" : "1",
+          "name" : "Klaster Kubernetes",
+          "properties" : {
+            "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "k3s"
+        } ],
+        "description" : "4 vCPU, 8 GB RAM. Firewall ufw i fail2ban: otwarte 22, 80, 443 oraz 6443 tylko dla adresu maszyny CI.",
+        "environment" : "Produkcja",
+        "id" : "99",
         "instances" : "1",
         "name" : "Serwer VPS",
         "properties" : {
@@ -391,7 +522,7 @@
       } ],
       "description" : "Dostawca serwera.",
       "environment" : "Produkcja",
-      "id" : "93",
+      "id" : "98",
       "instances" : "1",
       "name" : "OVHcloud",
       "properties" : {
@@ -402,7 +533,7 @@
     }, {
       "description" : "Systemy innych dostawców.",
       "environment" : "Produkcja",
-      "id" : "117",
+      "id" : "128",
       "instances" : "1",
       "name" : "Usługi zewnętrzne",
       "properties" : {
@@ -410,7 +541,7 @@
       },
       "softwareSystemInstances" : [ {
         "environment" : "Produkcja",
-        "id" : "118",
+        "id" : "129",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.idpI"
@@ -419,7 +550,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "122",
+        "id" : "133",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.mapyI"
@@ -428,7 +559,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "126",
+        "id" : "137",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.rejestrI"
@@ -437,7 +568,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "128",
+        "id" : "139",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.emailI"
@@ -446,7 +577,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "130",
+        "id" : "141",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.dostawcaAiI"
@@ -455,7 +586,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "132",
+        "id" : "143",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.w19115I"
@@ -1185,9 +1316,9 @@
   },
   "name" : "Plomba",
   "properties" : {
+    "structurizr.inspection.error" : "33",
     "structurizr.inspection.info" : "0",
     "structurizr.inspection.ignore" : "0",
-    "structurizr.inspection.error" : "30",
     "structurizr.inspection.warning" : "0"
   },
   "views" : {
@@ -1406,7 +1537,6 @@
     } ],
     "configuration" : {
       "lastSavedView" : "C4-Wdrozenie",
-      "metadataSymbols" : "SquareBrackets",
       "styles" : {
         "elements" : [ {
           "background" : "#85bbf0",
@@ -1467,7 +1597,7 @@
         "relationships" : [ {
           "color" : "#c62828",
           "position" : 70,
-          "tag" : "SSH",
+          "tag" : "Wdrozenie",
           "thickness" : 3
         } ]
       },
@@ -1595,27 +1725,30 @@
       "softwareSystemId" : "4"
     } ],
     "deploymentViews" : [ {
-      "description" : "Docelowe wdrożenie na jednym serwerze VPS. Usługi zewnętrzne (logowanie, mapy, e-mail, AI, 19115) – zob. C1 i C2. Obecnie Jenkins i Nexus działają tymczasowo na maszynie w Azure.",
-      "dimensions" : {
-        "height" : 3251,
-        "width" : 4610
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 200,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : true
       },
+      "description" : "Produkcja w klastrze Kubernetes (k3s) na serwerze VPS w OVH, CI (Jenkins, Nexus) na maszynie w Azure, obrazy Dockera i paczki .jar w Nexusie. Usługi zewnętrzne (logowanie, mapy, e-mail, AI, 19115) – zob. C1 i C2.",
       "elements" : [ {
         "id" : "89",
         "x" : 0,
         "y" : 0
       }, {
         "id" : "90",
-        "x" : 325,
-        "y" : 837
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "91",
         "x" : 0,
         "y" : 0
       }, {
         "id" : "92",
-        "x" : 250,
-        "y" : 1590
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "93",
         "x" : 0,
@@ -1630,50 +1763,94 @@
         "y" : 0
       }, {
         "id" : "96",
-        "x" : 1240,
-        "y" : 1251
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "97",
         "x" : 0,
         "y" : 0
       }, {
         "id" : "98",
-        "x" : 2725,
-        "y" : 485
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "99",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "100",
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "101",
-        "x" : 2725,
-        "y" : 865
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "102",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "103",
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "104",
-        "x" : 2705,
-        "y" : 1460
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "105",
-        "x" : 3905,
-        "y" : 810
+        "x" : 0,
+        "y" : 0
       }, {
-        "id" : "109",
-        "x" : 3915,
-        "y" : 385
+        "id" : "106",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "107",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "110",
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "111",
-        "x" : 3920,
-        "y" : 1305
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "114",
         "x" : 0,
         "y" : 0
       }, {
         "id" : "115",
-        "x" : 1980,
-        "y" : 1695
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "116",
-        "x" : 2020,
-        "y" : 2350
+        "x" : 0,
+        "y" : 0
       }, {
         "id" : "117",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "121",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "122",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "124",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "125",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "128",
         "x" : 0,
         "y" : 0
       } ],
@@ -1682,98 +1859,35 @@
       "name" : "Deployment View: Plomba - Produkcja",
       "order" : 4,
       "relationships" : [ {
-        "id" : "106",
-        "vertices" : [ {
-          "x" : 3505,
-          "y" : 800
-        } ]
+        "id" : "118"
       }, {
-        "id" : "107",
-        "vertices" : [ {
-          "x" : 3610,
-          "y" : 985
-        } ]
+        "id" : "119"
       }, {
-        "id" : "108",
-        "vertices" : [ {
-          "x" : 3495,
-          "y" : 1140
-        }, {
-          "x" : 3905,
-          "y" : 1080
-        } ]
+        "id" : "120"
       }, {
-        "id" : "110",
-        "vertices" : [ {
-          "x" : 3515,
-          "y" : 590
-        } ]
+        "id" : "123"
       }, {
-        "id" : "112",
-        "vertices" : [ {
-          "x" : 3200,
-          "y" : 1100
-        }, {
-          "x" : 3635,
-          "y" : 1295
-        } ]
+        "id" : "126"
       }, {
-        "id" : "113",
-        "vertices" : [ {
-          "x" : 3515,
-          "y" : 1525
-        } ]
+        "id" : "127"
       }, {
-        "id" : "134",
-        "vertices" : [ {
-          "x" : 1190,
-          "y" : 1062
-        } ]
+        "id" : "145"
       }, {
-        "id" : "135",
-        "vertices" : [ {
-          "x" : 1190,
-          "y" : 1740
-        } ]
+        "id" : "146"
       }, {
-        "id" : "136",
-        "vertices" : [ {
-          "x" : 1860,
-          "y" : 651
-        } ]
+        "id" : "147"
       }, {
-        "id" : "137",
-        "vertices" : [ {
-          "x" : 1860,
-          "y" : 1001
-        } ]
+        "id" : "148"
       }, {
-        "id" : "138",
-        "vertices" : [ {
-          "x" : 1640,
-          "y" : 1845
-        } ]
+        "id" : "149"
       }, {
-        "id" : "139",
-        "vertices" : [ {
-          "x" : 1465,
-          "y" : 2500
-        } ]
+        "id" : "150"
       }, {
-        "id" : "140",
-        "vertices" : [ {
-          "x" : 2205,
-          "y" : 2320
-        } ]
+        "id" : "151"
       }, {
-        "id" : "141",
-        "vertices" : [ {
-          "x" : 2205,
-          "y" : 520
-        }, {
-          "x" : 2710,
-          "y" : 520
-        } ]
+        "id" : "152"
+      }, {
+        "id" : "153"
       } ],
       "softwareSystemId" : "4"
     } ],

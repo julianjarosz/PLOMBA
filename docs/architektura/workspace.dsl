@@ -116,7 +116,7 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
         plomba.ai -> plomba.pliki "Odczytuje zdjęcia, zapisuje nakładki" "S3 API"
         plomba.ai -> dostawcaAi "Wysyła zapytania do modelu (opcjonalnie)" "HTTPS"
 
-        # Schemat wdrożenia
+        # Schemat wdrożenia: produkcja w Kubernetesie (k3s) na serwerze OVH, CI na maszynie w Azure
         produkcja = deploymentEnvironment "Produkcja" {
 
             telefon = deploymentNode "Telefon mieszkańca" "Aplikacja instalowana na telefonie." "iOS / Android" {
@@ -127,24 +127,47 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
                 webI = containerInstance plomba.web
             }
 
+            azure = deploymentNode "Microsoft Azure" "Dostawca chmury." "Chmura" {
+                tags "Dostawca"
+                vmCi = deploymentNode "Maszyna wirtualna CI" "Włączana na czas pracy zespołu. Gdy jest wyłączona, produkcja działa dalej na pobranych obrazach. Statyczny publiczny adres IP. Port repozytorium Dockera (HTTPS) otwarty tylko dla adresu serwera produkcyjnego, panele tylko przez tunel SSH." "Ubuntu LTS" {
+                    dockerCi = deploymentNode "Docker" "Jenkins i Nexus uruchamiane przez Docker Compose (konfiguracja w repo, JCasC)." "Docker Compose" {
+                        jenkins = infrastructureNode "Jenkins" "CI: buduje, testuje, tworzy obrazy Dockera i wdraża nowe wersje. Pobiera kod z GitHuba." "Jenkins LTS"
+                        nexus = infrastructureNode "Nexus" "Repozytorium artefaktów: biblioteki i wersje .jar (Maven) oraz obrazy Dockera oznaczone SHA commita (HTTPS)." "Sonatype Nexus"
+                    }
+                }
+            }
+
             ovh = deploymentNode "OVHcloud" "Dostawca serwera." "Chmura" {
                 tags "Dostawca"
-                vps = deploymentNode "Serwer VPS" "6 vCPU, 12 GB RAM. Firewall ufw i fail2ban: otwarte tylko porty 22, 80, 443." "Ubuntu LTS" {
-                    docker = deploymentNode "Docker" "Wszystkie usługi jako kontenery, uruchamiane przez Docker Compose." "Docker Engine" {
-                        proxy = infrastructureNode "Reverse proxy" "Jedyny punkt wejścia: HTTPS (Let's Encrypt), routing domen, limit rozmiaru plików, serwuje pliki aplikacji webowej. Panele CI tylko z zaufanych adresów." "Caddy" {
+                vps = deploymentNode "Serwer VPS" "4 vCPU, 8 GB RAM. Firewall ufw i fail2ban: otwarte 22, 80, 443 oraz 6443 tylko dla adresu maszyny CI." "Ubuntu LTS" {
+                    k3s = deploymentNode "Klaster Kubernetes" "Jednowęzłowy klaster." "k3s" {
+                        k8sApi = infrastructureNode "API Kubernetesa" "Przyjmuje wdrożenia od Jenkinsa: konto jenkins-deployer (RBAC) może tylko podmieniać obrazy w namespace plomba. Pobiera obrazy z Nexusa (login w registries.yaml)." "k3s"
+                        ingress = infrastructureNode "Ingress" "Jedyny punkt wejścia: HTTPS (cert-manager, Let's Encrypt), routing domen, limit rozmiaru plików." "Traefik" {
                             tags "Proxy"
                         }
-                        app = deploymentNode "Sieć aplikacji" "Izolowana sieć Dockera dla usług Plomby." "Docker network" {
-                            apiI = containerInstance plomba.api
-                            zdjeciaI = containerInstance plomba.zdjecia
-                            aiI = containerInstance plomba.ai
-                            brokerI = containerInstance plomba.broker
-                            dbI = containerInstance plomba.db
-                            plikiI = containerInstance plomba.pliki
-                        }
-                        ci = deploymentNode "Sieć CI" "Izolowana sieć Dockera dla narzędzi CI, z limitami pamięci i procesora, wdrażanie przez SSH." "Docker network" {
-                            jenkins = infrastructureNode "Jenkins" "CI: buduje, testuje i wdraża nowe wersje. Pobiera kod z GitHuba." "Jenkins LTS"
-                            nexus = infrastructureNode "Nexus" "Repozytorium Mavena: wersje aplikacji i biblioteki." "Sonatype Nexus"
+                        ns = deploymentNode "Namespace plomba" "Usługi Plomby. NetworkPolicy: do bazy, kolejki i magazynu plików mają dostęp tylko usługi Plomby." "Kubernetes namespace" {
+                            panelDep = deploymentNode "Deployment panelu" "" "Kubernetes Deployment" {
+                                panel = infrastructureNode "Serwer plików panelu" "Pliki aplikacji webowej (HTML, JS)." "nginx"
+                            }
+                            apiDep = deploymentNode "Deployment API" "Dwie kopie: aktualizacja bez przerwy (rolling update), automatyczny restart po awarii." "Kubernetes Deployment" {
+                                instances 2
+                                apiI = containerInstance plomba.api
+                            }
+                            zdjeciaDep = deploymentNode "Deployment Serwisu zdjęć" "" "Kubernetes Deployment" {
+                                zdjeciaI = containerInstance plomba.zdjecia
+                            }
+                            aiDep = deploymentNode "Deployment Serwisu AI" "" "Kubernetes Deployment" {
+                                aiI = containerInstance plomba.ai
+                            }
+                            brokerSts = deploymentNode "StatefulSet RabbitMQ" "Trwały wolumen." "Kubernetes StatefulSet" {
+                                brokerI = containerInstance plomba.broker
+                            }
+                            dbSts = deploymentNode "StatefulSet PostgreSQL" "Trwały wolumen. Schemat przez migracje Flyway przy starcie API." "Kubernetes StatefulSet" {
+                                dbI = containerInstance plomba.db
+                            }
+                            plikiSts = deploymentNode "StatefulSet MinIO" "Trwały wolumen." "Kubernetes StatefulSet" {
+                                plikiI = containerInstance plomba.pliki
+                            }
                         }
                     }
                 }
@@ -161,17 +184,18 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
             }
         }
 
-        # Wdrożenie: ruch użytkowników przez reverse proxy
-        produkcja.telefon.mobileI -> produkcja.ovh.vps.docker.proxy "Wysyła zapytania i zdjęcia" "HTTPS"
-        produkcja.przegladarka.webI -> produkcja.ovh.vps.docker.proxy "Pobiera panel, wysyła zapytania" "HTTPS"
-        produkcja.ovh.vps.docker.proxy -> produkcja.ovh.vps.docker.app.apiI "Przekazuje zapytania API" "HTTP"
-        produkcja.ovh.vps.docker.proxy -> produkcja.ovh.vps.docker.app.zdjeciaI "Przekazuje wysyłanie i pobieranie zdjęć" "HTTP"
-        produkcja.ovh.vps.docker.proxy -> produkcja.ovh.vps.docker.ci.jenkins "Udostępnia panel i webhook GitHuba" "HTTP"
-        produkcja.ovh.vps.docker.proxy -> produkcja.ovh.vps.docker.ci.nexus "Udostępnia panel" "HTTP"
+        # Wdrożenie: ruch użytkowników przez Ingress
+        produkcja.telefon.mobileI -> produkcja.ovh.vps.k3s.ingress "Wysyła zapytania i zdjęcia" "HTTPS"
+        produkcja.przegladarka.webI -> produkcja.ovh.vps.k3s.ingress "Pobiera panel, wysyła zapytania" "HTTPS"
+        produkcja.ovh.vps.k3s.ingress -> produkcja.ovh.vps.k3s.ns.panelDep.panel "Przekazuje pobieranie panelu" "HTTP"
+        produkcja.ovh.vps.k3s.ingress -> produkcja.ovh.vps.k3s.ns.apiDep.apiI "Przekazuje zapytania API (rozkłada na kopie)" "HTTP"
+        produkcja.ovh.vps.k3s.ingress -> produkcja.ovh.vps.k3s.ns.zdjeciaDep.zdjeciaI "Przekazuje wysyłanie i pobieranie zdjęć" "HTTP"
 
-        # Wdrożenie: CI
-        produkcja.ovh.vps.docker.ci.jenkins -> produkcja.ovh.vps.docker.ci.nexus "Pobiera biblioteki, publikuje i pobiera wersje .jar" "HTTP"
-        produkcja.ovh.vps.docker.ci.jenkins -> produkcja.ovh.vps.docker.app.apiI "Wdraża wersję z Nexusa przez SSH (użytkownik deploy)" "SSH" "SSH"
+        # Wdrożenie: CI i dostarczanie nowych wersji
+        produkcja.azure.vmCi.dockerCi.jenkins -> produkcja.azure.vmCi.dockerCi.nexus "Pobiera biblioteki, publikuje wersje .jar i obrazy (tag: SHA commita)" "HTTP"
+        produkcja.azure.vmCi.dockerCi.jenkins -> produkcja.ovh.vps.k3s.k8sApi "Wdraża obraz o tagu SHA (kubectl set image), konto z RBAC" "HTTPS, port 6443" "Wdrozenie"
+        produkcja.ovh.vps.k3s.k8sApi -> produkcja.azure.vmCi.dockerCi.nexus "Pobiera obrazy kontenerów" "HTTPS"
+        produkcja.ovh.vps.k3s.k8sApi -> produkcja.ovh.vps.k3s.ns.apiDep.apiI "Podmienia kopie po kolei (rolling update)" "Kubernetes"
     }
 
     views {
@@ -201,18 +225,19 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
             exclude "plomba.mobile -> mapy"
         }
 
-        deployment plomba "Produkcja" "C4-Wdrozenie" "Docelowe wdrożenie na jednym serwerze VPS. Usługi zewnętrzne (logowanie, mapy, e-mail, AI, 19115) – zob. C1 i C2. Obecnie Jenkins i Nexus działają tymczasowo na maszynie w Azure." {
+        deployment plomba "Produkcja" "C4-Wdrozenie" "Produkcja w klastrze Kubernetes (k3s) na serwerze VPS w OVH, CI (Jenkins, Nexus) na maszynie w Azure, obrazy Dockera i paczki .jar w Nexusie. Usługi zewnętrzne (logowanie, mapy, e-mail, AI, 19115) – zob. C1 i C2." {
             include *
-            exclude "produkcja.telefon.mobileI -> produkcja.ovh.vps.docker.app.apiI"
-            exclude "produkcja.telefon.mobileI -> produkcja.ovh.vps.docker.app.zdjeciaI"
-            exclude "produkcja.przegladarka.webI -> produkcja.ovh.vps.docker.app.apiI"
-            exclude "produkcja.przegladarka.webI -> produkcja.ovh.vps.docker.app.zdjeciaI"
+            exclude "produkcja.telefon.mobileI -> produkcja.ovh.vps.k3s.ns.apiDep.apiI"
+            exclude "produkcja.telefon.mobileI -> produkcja.ovh.vps.k3s.ns.zdjeciaDep.zdjeciaI"
+            exclude "produkcja.przegladarka.webI -> produkcja.ovh.vps.k3s.ns.apiDep.apiI"
+            exclude "produkcja.przegladarka.webI -> produkcja.ovh.vps.k3s.ns.zdjeciaDep.zdjeciaI"
             exclude produkcja.zewnetrzne.idpI
             exclude produkcja.zewnetrzne.mapyI
             exclude produkcja.zewnetrzne.rejestrI
             exclude produkcja.zewnetrzne.emailI
             exclude produkcja.zewnetrzne.dostawcaAiI
             exclude produkcja.zewnetrzne.w19115I
+            autolayout lr 300 200
         }
 
         styles {
@@ -271,7 +296,7 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
             element "Dostawca" {
                 border dotted
             }
-            relationship "SSH" {
+            relationship "Wdrozenie" {
                 color #c62828
                 thickness 3
                 position 70
