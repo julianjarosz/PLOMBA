@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '../api/client';
@@ -53,7 +53,7 @@ export function LoginScreen() {
   return (
     <View style={styles.screen}>
       <View style={[styles.logo, { marginTop: insets.top + 24 }]}>
-        <View style={styles.logoMark} />
+        <Image source={require('../../assets/logo.png')} style={styles.logoMark} accessibilityIgnoresInvertColors />
         <View>
           <Text style={styles.logoTitle}>Plomba</Text>
           <Text style={styles.logoSubtitle}>Warszawska</Text>
@@ -94,7 +94,7 @@ export function LoginScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.orange19115, justifyContent: 'flex-end' },
   logo: { position: 'absolute', top: 0, left: 29, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  logoMark: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.white },
+  logoMark: { width: 88, height: 88 },
   logoTitle: { fontSize: 30, fontWeight: '700', color: colors.purpleNight, lineHeight: 34 },
   logoSubtitle: { fontSize: 13, fontWeight: '600', color: colors.purpleNight },
   sheet: {
