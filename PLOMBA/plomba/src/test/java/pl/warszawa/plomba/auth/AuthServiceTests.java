@@ -13,9 +13,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.web.server.ResponseStatusException;
 import pl.warszawa.plomba.auth.AuthService.AuthTokens;
 import pl.warszawa.plomba.auth.GoogleIdTokenVerifier.GoogleUser;
+import pl.warszawa.plomba.error.ApiException;
+import pl.warszawa.plomba.error.ErrorCode;
 import pl.warszawa.plomba.user.AppUser;
 import pl.warszawa.plomba.user.Role;
 import pl.warszawa.plomba.user.UserRepository;
@@ -85,8 +86,7 @@ class AuthServiceTests {
 
   @Test
   void invalidGoogleTokenIsRejected() {
-    when(googleVerifier.verify("bad"))
-        .thenThrow(new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    when(googleVerifier.verify("bad")).thenThrow(new ApiException(ErrorCode.INVALID_GOOGLE_TOKEN));
 
     assertUnauthorized(() -> authService.loginWithGoogle("bad"));
     assertThat(users.count()).isZero();
@@ -95,7 +95,7 @@ class AuthServiceTests {
   private static void assertUnauthorized(Runnable action) {
     assertThatThrownBy(action::run)
         .isInstanceOfSatisfying(
-            ResponseStatusException.class,
+            ApiException.class,
             e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED));
   }
 }

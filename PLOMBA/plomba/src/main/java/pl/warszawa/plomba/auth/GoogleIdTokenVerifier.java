@@ -3,7 +3,6 @@ package pl.warszawa.plomba.auth;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimValidator;
@@ -12,7 +11,8 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
+import pl.warszawa.plomba.error.ApiException;
+import pl.warszawa.plomba.error.ErrorCode;
 
 @Component
 public class GoogleIdTokenVerifier {
@@ -42,7 +42,7 @@ public class GoogleIdTokenVerifier {
       return new GoogleUser(
           jwt.getSubject(), jwt.getClaimAsString("email"), jwt.getClaimAsString("name"));
     } catch (JwtException e) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid Google ID token");
+      throw new ApiException(ErrorCode.INVALID_GOOGLE_TOKEN, e);
     }
   }
 

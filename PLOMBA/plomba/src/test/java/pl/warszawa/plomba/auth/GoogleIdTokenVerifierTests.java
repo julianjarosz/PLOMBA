@@ -6,8 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import pl.warszawa.plomba.error.ApiException;
+import pl.warszawa.plomba.error.ErrorCode;
 
 class GoogleIdTokenVerifierTests {
 
@@ -23,7 +23,7 @@ class GoogleIdTokenVerifierTests {
   void rejectsMalformedToken() {
     assertThatThrownBy(() -> verifier.verify("not-a-jwt"))
         .isInstanceOfSatisfying(
-            ResponseStatusException.class,
-            e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED));
+            ApiException.class,
+            e -> assertThat(e.getCode()).isEqualTo(ErrorCode.INVALID_GOOGLE_TOKEN));
   }
 }
