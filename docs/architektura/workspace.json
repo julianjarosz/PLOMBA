@@ -1,10 +1,602 @@
 {
-  "configuration" : { },
+  "configuration" : {
+    "scope" : "SoftwareSystem"
+  },
   "description" : "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w przestrzeni miejskiej Warszawy",
   "documentation" : { },
   "id" : 1,
-  "lastModifiedDate" : "2026-12-16T18:41:21Z",
+  "lastModifiedDate" : "2026-12-17T11:18:22Z",
   "model" : {
+    "deploymentNodes" : [ {
+      "containerInstances" : [ {
+        "containerId" : "5",
+        "environment" : "Produkcja",
+        "id" : "90",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.telefon.mobileI"
+        },
+        "relationships" : [ {
+          "description" : "Wywołuje",
+          "destinationId" : "107",
+          "id" : "108",
+          "linkedRelationshipId" : "37",
+          "sourceId" : "90",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Wysyła i pobiera zdjęcia",
+          "destinationId" : "111",
+          "id" : "112",
+          "linkedRelationshipId" : "39",
+          "sourceId" : "90",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Loguje użytkownika",
+          "destinationId" : "129",
+          "id" : "130",
+          "linkedRelationshipId" : "41",
+          "sourceId" : "90",
+          "technology" : "OIDC"
+        }, {
+          "description" : "Pobiera kafelki mapy",
+          "destinationId" : "133",
+          "id" : "134",
+          "linkedRelationshipId" : "44",
+          "sourceId" : "90",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Wysyła zapytania i zdjęcia",
+          "destinationId" : "102",
+          "id" : "145",
+          "sourceId" : "90",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Container Instance"
+      } ],
+      "description" : "Aplikacja instalowana na telefonie.",
+      "environment" : "Produkcja",
+      "id" : "89",
+      "instances" : "1",
+      "name" : "Telefon mieszkańca",
+      "properties" : {
+        "structurizr.dsl.identifier" : "produkcja.telefon"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "iOS / Android"
+    }, {
+      "containerInstances" : [ {
+        "containerId" : "6",
+        "environment" : "Produkcja",
+        "id" : "92",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.przegladarka.webI"
+        },
+        "relationships" : [ {
+          "description" : "Wywołuje",
+          "destinationId" : "107",
+          "id" : "109",
+          "linkedRelationshipId" : "38",
+          "sourceId" : "92",
+          "technology" : "JSON/HTTPS"
+        }, {
+          "description" : "Wysyła i pobiera zdjęcia",
+          "destinationId" : "111",
+          "id" : "113",
+          "linkedRelationshipId" : "40",
+          "sourceId" : "92",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Loguje użytkownika",
+          "destinationId" : "129",
+          "id" : "131",
+          "linkedRelationshipId" : "43",
+          "sourceId" : "92",
+          "technology" : "OIDC"
+        }, {
+          "description" : "Pobiera kafelki mapy",
+          "destinationId" : "133",
+          "id" : "135",
+          "linkedRelationshipId" : "46",
+          "sourceId" : "92",
+          "technology" : "HTTPS"
+        }, {
+          "description" : "Pobiera panel, wysyła zapytania",
+          "destinationId" : "102",
+          "id" : "146",
+          "sourceId" : "92",
+          "tags" : "Relationship",
+          "technology" : "HTTPS"
+        } ],
+        "tags" : "Container Instance"
+      } ],
+      "description" : "Panel w przeglądarce, pliki pobierane z serwera.",
+      "environment" : "Produkcja",
+      "id" : "91",
+      "instances" : "1",
+      "name" : "Komputer administratora lub zarządcy",
+      "properties" : {
+        "structurizr.dsl.identifier" : "produkcja.przegladarka"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "Przeglądarka internetowa"
+    }, {
+      "children" : [ {
+        "children" : [ {
+          "description" : "Jenkins i Nexus uruchamiane przez Docker Compose (konfiguracja w repo, JCasC).",
+          "environment" : "Produkcja",
+          "id" : "95",
+          "infrastructureNodes" : [ {
+            "description" : "CI: buduje, testuje, tworzy obrazy Dockera i wdraża nowe wersje. Pobiera kod z GitHuba.",
+            "environment" : "Produkcja",
+            "id" : "96",
+            "name" : "Jenkins",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.azure.vmCi.dockerCi.jenkins"
+            },
+            "relationships" : [ {
+              "description" : "Pobiera biblioteki, publikuje wersje .jar i obrazy (tag: SHA commita)",
+              "destinationId" : "97",
+              "id" : "150",
+              "sourceId" : "96",
+              "tags" : "Relationship",
+              "technology" : "HTTP"
+            }, {
+              "description" : "Wdraża obraz o tagu SHA (kubectl set image), konto z RBAC",
+              "destinationId" : "101",
+              "id" : "151",
+              "sourceId" : "96",
+              "tags" : "Relationship,Wdrozenie",
+              "technology" : "HTTPS, port 6443"
+            } ],
+            "tags" : "Element,Infrastructure Node",
+            "technology" : "Jenkins LTS"
+          }, {
+            "description" : "Repozytorium artefaktów: biblioteki i wersje .jar (Maven) oraz obrazy Dockera oznaczone SHA commita (HTTPS).",
+            "environment" : "Produkcja",
+            "id" : "97",
+            "name" : "Nexus",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.azure.vmCi.dockerCi.nexus"
+            },
+            "tags" : "Element,Infrastructure Node",
+            "technology" : "Sonatype Nexus"
+          } ],
+          "instances" : "1",
+          "name" : "Docker",
+          "properties" : {
+            "structurizr.dsl.identifier" : "produkcja.azure.vmCi.dockerCi"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "Docker Compose"
+        } ],
+        "description" : "Włączana na czas pracy zespołu. Gdy jest wyłączona, produkcja działa dalej na pobranych obrazach. Statyczny publiczny adres IP. Port repozytorium Dockera (HTTPS) otwarty tylko dla adresu serwera produkcyjnego, panele tylko przez tunel SSH.",
+        "environment" : "Produkcja",
+        "id" : "94",
+        "instances" : "1",
+        "name" : "Maszyna wirtualna CI",
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.azure.vmCi"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Ubuntu LTS"
+      } ],
+      "description" : "Dostawca chmury.",
+      "environment" : "Produkcja",
+      "id" : "93",
+      "instances" : "1",
+      "name" : "Microsoft Azure",
+      "properties" : {
+        "structurizr.dsl.identifier" : "produkcja.azure"
+      },
+      "tags" : "Element,Deployment Node,Dostawca",
+      "technology" : "Chmura"
+    }, {
+      "children" : [ {
+        "children" : [ {
+          "children" : [ {
+            "children" : [ {
+              "environment" : "Produkcja",
+              "id" : "104",
+              "infrastructureNodes" : [ {
+                "description" : "Pliki aplikacji webowej (HTML, JS).",
+                "environment" : "Produkcja",
+                "id" : "105",
+                "name" : "Serwer plików panelu",
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.panelDep.panel"
+                },
+                "tags" : "Element,Infrastructure Node",
+                "technology" : "nginx"
+              } ],
+              "instances" : "1",
+              "name" : "Deployment panelu",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.panelDep"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes Deployment"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "7",
+                "environment" : "Produkcja",
+                "id" : "107",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.apiDep.apiI"
+                },
+                "relationships" : [ {
+                  "description" : "Publikuje zadania, odbiera wyniki",
+                  "destinationId" : "117",
+                  "id" : "118",
+                  "linkedRelationshipId" : "48",
+                  "sourceId" : "107",
+                  "technology" : "AMQP"
+                }, {
+                  "description" : "Czyta i zapisuje",
+                  "destinationId" : "122",
+                  "id" : "123",
+                  "linkedRelationshipId" : "47",
+                  "sourceId" : "107",
+                  "technology" : "JDBC"
+                }, {
+                  "description" : "Weryfikuje tokeny",
+                  "destinationId" : "129",
+                  "id" : "132",
+                  "linkedRelationshipId" : "49",
+                  "sourceId" : "107",
+                  "technology" : "OIDC/JWKS"
+                }, {
+                  "description" : "Geokoduje adresy",
+                  "destinationId" : "133",
+                  "id" : "136",
+                  "linkedRelationshipId" : "50",
+                  "sourceId" : "107",
+                  "technology" : "HTTPS"
+                }, {
+                  "description" : "Sprawdza właściciela terenu",
+                  "destinationId" : "137",
+                  "id" : "138",
+                  "linkedRelationshipId" : "51",
+                  "sourceId" : "107",
+                  "technology" : "HTTPS"
+                }, {
+                  "description" : "Wysyła e-maile o zmianie statusu",
+                  "destinationId" : "139",
+                  "id" : "140",
+                  "linkedRelationshipId" : "53",
+                  "sourceId" : "107",
+                  "technology" : "SMTP"
+                }, {
+                  "description" : "Przekazuje zgłoszenia (adapter)",
+                  "destinationId" : "143",
+                  "id" : "144",
+                  "linkedRelationshipId" : "55",
+                  "sourceId" : "107",
+                  "technology" : "HTTPS"
+                } ],
+                "tags" : "Container Instance"
+              } ],
+              "description" : "Dwie kopie: aktualizacja bez przerwy (rolling update), automatyczny restart po awarii.",
+              "environment" : "Produkcja",
+              "id" : "106",
+              "instances" : "2",
+              "name" : "Deployment API",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.apiDep"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes Deployment"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "21",
+                "environment" : "Produkcja",
+                "id" : "111",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.zdjeciaDep.zdjeciaI"
+                },
+                "relationships" : [ {
+                  "description" : "Odbiera zadania, publikuje wyniki przetwarzania",
+                  "destinationId" : "117",
+                  "id" : "119",
+                  "linkedRelationshipId" : "83",
+                  "sourceId" : "111",
+                  "technology" : "AMQP"
+                }, {
+                  "description" : "Zapisuje i odczytuje pliki",
+                  "destinationId" : "125",
+                  "id" : "126",
+                  "linkedRelationshipId" : "84",
+                  "sourceId" : "111",
+                  "technology" : "S3 API"
+                } ],
+                "tags" : "Container Instance"
+              } ],
+              "environment" : "Produkcja",
+              "id" : "110",
+              "instances" : "1",
+              "name" : "Deployment Serwisu zdjęć",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.zdjeciaDep"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes Deployment"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "22",
+                "environment" : "Produkcja",
+                "id" : "115",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.aiDep.aiI"
+                },
+                "relationships" : [ {
+                  "description" : "Odbiera zadania, publikuje wyniki analizy",
+                  "destinationId" : "117",
+                  "id" : "120",
+                  "linkedRelationshipId" : "85",
+                  "sourceId" : "115",
+                  "technology" : "AMQP"
+                }, {
+                  "description" : "Odczytuje zdjęcia, zapisuje nakładki",
+                  "destinationId" : "125",
+                  "id" : "127",
+                  "linkedRelationshipId" : "86",
+                  "sourceId" : "115",
+                  "technology" : "S3 API"
+                }, {
+                  "description" : "Wysyła zapytania do modelu (opcjonalnie)",
+                  "destinationId" : "141",
+                  "id" : "142",
+                  "linkedRelationshipId" : "87",
+                  "sourceId" : "115",
+                  "technology" : "HTTPS"
+                } ],
+                "tags" : "Container Instance"
+              } ],
+              "environment" : "Produkcja",
+              "id" : "114",
+              "instances" : "1",
+              "name" : "Deployment Serwisu AI",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.aiDep"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes Deployment"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "20",
+                "environment" : "Produkcja",
+                "id" : "117",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.brokerSts.brokerI"
+                },
+                "tags" : "Container Instance"
+              } ],
+              "description" : "Trwały wolumen.",
+              "environment" : "Produkcja",
+              "id" : "116",
+              "instances" : "1",
+              "name" : "StatefulSet RabbitMQ",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.brokerSts"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes StatefulSet"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "23",
+                "environment" : "Produkcja",
+                "id" : "122",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.dbSts.dbI"
+                },
+                "tags" : "Container Instance"
+              } ],
+              "description" : "Trwały wolumen. Schemat przez migracje Flyway przy starcie API.",
+              "environment" : "Produkcja",
+              "id" : "121",
+              "instances" : "1",
+              "name" : "StatefulSet PostgreSQL",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.dbSts"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes StatefulSet"
+            }, {
+              "containerInstances" : [ {
+                "containerId" : "24",
+                "environment" : "Produkcja",
+                "id" : "125",
+                "instanceId" : 1,
+                "properties" : {
+                  "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.plikiSts.plikiI"
+                },
+                "tags" : "Container Instance"
+              } ],
+              "description" : "Trwały wolumen.",
+              "environment" : "Produkcja",
+              "id" : "124",
+              "instances" : "1",
+              "name" : "StatefulSet MinIO",
+              "properties" : {
+                "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.plikiSts"
+              },
+              "tags" : "Element,Deployment Node",
+              "technology" : "Kubernetes StatefulSet"
+            } ],
+            "description" : "Usługi Plomby. NetworkPolicy: do bazy, kolejki i magazynu plików mają dostęp tylko usługi Plomby.",
+            "environment" : "Produkcja",
+            "id" : "103",
+            "instances" : "1",
+            "name" : "Namespace plomba",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns"
+            },
+            "tags" : "Element,Deployment Node",
+            "technology" : "Kubernetes namespace"
+          } ],
+          "description" : "Jednowęzłowy klaster.",
+          "environment" : "Produkcja",
+          "id" : "100",
+          "infrastructureNodes" : [ {
+            "description" : "Przyjmuje wdrożenia od Jenkinsa: konto jenkins-deployer (RBAC) może tylko podmieniać obrazy w namespace plomba. Pobiera obrazy z Nexusa (login w registries.yaml).",
+            "environment" : "Produkcja",
+            "id" : "101",
+            "name" : "API Kubernetesa",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.k8sApi"
+            },
+            "relationships" : [ {
+              "description" : "Pobiera obrazy kontenerów",
+              "destinationId" : "97",
+              "id" : "152",
+              "sourceId" : "101",
+              "tags" : "Relationship",
+              "technology" : "HTTPS"
+            }, {
+              "description" : "Podmienia kopie po kolei (rolling update)",
+              "destinationId" : "107",
+              "id" : "153",
+              "sourceId" : "101",
+              "tags" : "Relationship",
+              "technology" : "Kubernetes"
+            } ],
+            "tags" : "Element,Infrastructure Node",
+            "technology" : "k3s"
+          }, {
+            "description" : "Jedyny punkt wejścia: HTTPS (cert-manager, Let's Encrypt), routing domen, limit rozmiaru plików.",
+            "environment" : "Produkcja",
+            "id" : "102",
+            "name" : "Ingress",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ingress"
+            },
+            "relationships" : [ {
+              "description" : "Przekazuje pobieranie panelu",
+              "destinationId" : "105",
+              "id" : "147",
+              "sourceId" : "102",
+              "tags" : "Relationship",
+              "technology" : "HTTP"
+            }, {
+              "description" : "Przekazuje zapytania API (rozkłada na kopie)",
+              "destinationId" : "107",
+              "id" : "148",
+              "sourceId" : "102",
+              "tags" : "Relationship",
+              "technology" : "HTTP"
+            }, {
+              "description" : "Przekazuje wysyłanie i pobieranie zdjęć",
+              "destinationId" : "111",
+              "id" : "149",
+              "sourceId" : "102",
+              "tags" : "Relationship",
+              "technology" : "HTTP"
+            } ],
+            "tags" : "Element,Infrastructure Node,Proxy",
+            "technology" : "Traefik"
+          } ],
+          "instances" : "1",
+          "name" : "Klaster Kubernetes",
+          "properties" : {
+            "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "k3s"
+        } ],
+        "description" : "4 vCPU, 8 GB RAM. Firewall ufw i fail2ban: otwarte 22, 80, 443 oraz 6443 tylko dla adresu maszyny CI.",
+        "environment" : "Produkcja",
+        "id" : "99",
+        "instances" : "1",
+        "name" : "Serwer VPS",
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.ovh.vps"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "Ubuntu LTS"
+      } ],
+      "description" : "Dostawca serwera.",
+      "environment" : "Produkcja",
+      "id" : "98",
+      "instances" : "1",
+      "name" : "OVHcloud",
+      "properties" : {
+        "structurizr.dsl.identifier" : "produkcja.ovh"
+      },
+      "tags" : "Element,Deployment Node,Dostawca",
+      "technology" : "Chmura"
+    }, {
+      "description" : "Systemy innych dostawców.",
+      "environment" : "Produkcja",
+      "id" : "128",
+      "instances" : "1",
+      "name" : "Usługi zewnętrzne",
+      "properties" : {
+        "structurizr.dsl.identifier" : "produkcja.zewnetrzne"
+      },
+      "softwareSystemInstances" : [ {
+        "environment" : "Produkcja",
+        "id" : "129",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.zewnetrzne.idpI"
+        },
+        "softwareSystemId" : "25",
+        "tags" : "Software System Instance"
+      }, {
+        "environment" : "Produkcja",
+        "id" : "133",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.zewnetrzne.mapyI"
+        },
+        "softwareSystemId" : "26",
+        "tags" : "Software System Instance"
+      }, {
+        "environment" : "Produkcja",
+        "id" : "137",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.zewnetrzne.rejestrI"
+        },
+        "softwareSystemId" : "27",
+        "tags" : "Software System Instance"
+      }, {
+        "environment" : "Produkcja",
+        "id" : "139",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.zewnetrzne.emailI"
+        },
+        "softwareSystemId" : "28",
+        "tags" : "Software System Instance"
+      }, {
+        "environment" : "Produkcja",
+        "id" : "141",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.zewnetrzne.dostawcaAiI"
+        },
+        "softwareSystemId" : "29",
+        "tags" : "Software System Instance"
+      }, {
+        "environment" : "Produkcja",
+        "id" : "143",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "produkcja.zewnetrzne.w19115I"
+        },
+        "softwareSystemId" : "30",
+        "tags" : "Software System Instance"
+      } ],
+      "tags" : "Element,Deployment Node,Dostawca",
+      "technology" : "Internet"
+    } ],
     "people" : [ {
       "description" : "Zgłasza miejsca ze zdjęciem i lokalizacją, głosuje, proponuje projekty artystyczne, dokumentuje realizację, śledzi status.",
       "id" : "1",
@@ -607,7 +1199,16 @@
         "technology" : "S3 (MinIO)"
       } ],
       "description" : "Zbiera zgłoszenia i projekty, prowadzi wieloetapowy workflow z rolami, przechowuje rejestr operacji i decyzji.",
-      "documentation" : { },
+      "documentation" : {
+        "decisions" : [ {
+          "content" : "# 1. Role w systemie\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\n\n## Decision\n\n## Consequences\n",
+          "date" : "2026-12-17T00:00:00Z",
+          "format" : "Markdown",
+          "id" : "1",
+          "status" : "Accepted",
+          "title" : "Role w systemie"
+        } ]
+      },
       "id" : "4",
       "name" : "Plomba",
       "properties" : {
@@ -715,8 +1316,7 @@
   },
   "name" : "Plomba",
   "properties" : {
-    "structurizr.inspection.error" : "26",
-    "structurizr.dsl" : "d29ya3NwYWNlICJQbG9tYmEiICJaZ8WCYXN6YW5pZSBpIGFydHlzdHljem5lIMWCYXRhbmllIGRyb2JueWNoIHVzemN6ZXJia8OzdyB3IHByemVzdHJ6ZW5pIG1pZWpza2llaiBXYXJzemF3eSIgewoKICAgICFpZGVudGlmaWVycyBoaWVyYXJjaGljYWwKCiAgICBtb2RlbCB7CiAgICAgICAgbWllc3prYW5pZWMgPSBwZXJzb24gIk1pZXN6a2FuaWVjIiAiWmfFgmFzemEgbWllanNjYSB6ZSB6ZGrEmWNpZW0gaSBsb2thbGl6YWNqxIUsIGfFgm9zdWplLCBwcm9wb251amUgcHJvamVrdHkgYXJ0eXN0eWN6bmUsIGRva3VtZW50dWplIHJlYWxpemFjasSZLCDFm2xlZHppIHN0YXR1cy4iCiAgICAgICAgYWRtaW4gPSBwZXJzb24gIkFkbWluaXN0cmF0b3IiICJaYXJ6xIVkemEgYXBsaWthY2rEhTogd2VyeWZpa3VqZSB6Z8WCb3N6ZW5pYSBwb3d5xbxlaiBwcm9ndSBnxYJvc8Ozdywga29yeWd1amUgdHJlxZtjaSwgemFyesSFZHphIHXFvHl0a293bmlrYW1pLiBOaWUgd3lkYWplIGRlY3l6amkgcHJhd255Y2guIgogICAgICAgIHphcnphZGNhID0gcGVyc29uICJaYXJ6xIVkY2EgcHJ6ZXN0cnplbmkiICJNYSB1cHJhd25pZW5pYSBwcmF3bmU6IHd5ZGFqZSB6Z29keSBuYSByZWFsaXphY2rEmSBwcm9qZWt0w7N3IGkgb2tyZcWbbGEgZG96d29sb25lIGR6aWHFgmFuaWEgdyBsb2thbGl6YWNqYWNoLiBOaWUgemFyesSFZHphIGFwbGlrYWNqxIUuIgoKICAgICAgICBwbG9tYmEgPSBzb2Z0d2FyZVN5c3RlbSAiUGxvbWJhIiAiWmJpZXJhIHpnxYJvc3plbmlhIGkgcHJvamVrdHksIHByb3dhZHppIHdpZWxvZXRhcG93eSB3b3JrZmxvdyB6IHJvbGFtaSwgcHJ6ZWNob3d1amUgcmVqZXN0ciBvcGVyYWNqaSBpIGRlY3l6amkuIiB7CgogICAgICAgICAgICBtb2JpbGUgPSBjb250YWluZXIgIkFwbGlrYWNqYSBtb2JpbG5hIiAiSmVkeW55IGthbmHFgiBtaWVzemthxYRjYTogemfFgm9zemVuaWEgemUgemRqxJljaWVtIGkgbG9rYWxpemFjasSFLCBnxYJvc293YW5pZSwgcHJvamVrdHksIHN0YXR1cy4iICJSZWFjdCBOYXRpdmUsIFR5cGVTY3JpcHQiICJNb2JpbGUiCiAgICAgICAgICAgIHdlYiA9IGNvbnRhaW5lciAiQXBsaWthY2phIHdlYm93YSIgIlBhbmVsIGFkbWluaXN0cmF0b3JhIGkgemFyesSFZGN5OiB3ZXJ5ZmlrYWNqYSwga29yZWt0eSwgemdvZHksIHXFvHl0a293bmljeS4gTWFwYSB6Z8WCb3N6ZcWELiIgIlJlYWN0LCBUeXBlU2NyaXB0IiAiV2ViIEJyb3dzZXIiCgogICAgICAgICAgICBhcGkgPSBjb250YWluZXIgIkFQSSBQbG9tYnkiICJXb3JrZmxvdyB6Z8WCb3N6ZcWEIGkgcHJvamVrdMOzdywgZ8WCb3N5LCB6Z29keSwga29udGEsIHJlamVzdHIgb3BlcmFjamksIHd5c3p1a2l3YW5pZSBwZcWCbm90ZWtzdG93ZSBpIHByemVzdHJ6ZW5uZSwgYWRhcHRlciAxOTExNS4iICJKYXZhLCBTcHJpbmcgQm9vdCwgUkVTVCIgewoKICAgICAgICAgICAgICAgIGdyb3VwICJXYXJzdHdhIHByZXplbnRhY2ppIiB7CiAgICAgICAgICAgICAgICAgICAga29udHJvbGVyeSA9IGNvbXBvbmVudCAiS29udHJvbGVyeSBSRVNUIiAiRW5kcG9pbnR5IGRsYSBhcGxpa2Fjamkgd2Vib3dlaiBpIG1vYmlsbmVqLiBXYWxpZGFjamEgd2VqxZtjaWEsIG1hcG93YW5pZSBEVE8uIiAiU3ByaW5nIFdlYiBNVkMiCiAgICAgICAgICAgICAgICAgICAgYmV6cGllY3plbnN0d28gPSBjb21wb25lbnQgIkJlenBpZWN6ZcWEc3R3byIgIlV3aWVyenl0ZWxuaWFuaWUgKHfFgmFzbmUga29udGEgKyBPSURDKSBpIGF1dG9yeXphY2phIHdlZMWCdWcgcsOzbC4iICJTcHJpbmcgU2VjdXJpdHkiCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgZ3JvdXAgIldhcnN0d2EgZG9tZW55IiB7CiAgICAgICAgICAgICAgICAgICAga29udGEgPSBjb21wb25lbnQgIktvbnRhIGkgcm9sZSIgIlJlamVzdHJhY2phLCBwcm9maWxlLCByb2xlOiBNaWVzemthbmllYywgQWRtaW5pc3RyYXRvciwgWmFyesSFZGNhLiIgIlNwcmluZyBTZXJ2aWNlIgogICAgICAgICAgICAgICAgICAgIHd5c3p1a2l3YW5pZSA9IGNvbXBvbmVudCAiV3lzenVraXdhbmllIiAiV3lzenVraXdhbmllIHBlxYJub3Rla3N0b3dlIGkgcHJ6ZXN0cnplbm5lIChwcm9taWXFhCwgZHppZWxuaWNhKS4iICJTcHJpbmcgU2VydmljZSIKICAgICAgICAgICAgICAgICAgICB6Z29keSA9IGNvbXBvbmVudCAiWmdvZHkgaSByZWd1xYJ5IGxva2FsaXphY2ppIiAiRGVjeXpqZSB6YXJ6xIVkY3k6IHpnb2R5IG5hIHByb2pla3R5LCBkb3p3b2xvbmUgZHppYcWCYW5pYSB3IGxva2FsaXphY2phY2guIiAiU3ByaW5nIFNlcnZpY2UiCiAgICAgICAgICAgICAgICAgICAgemdsb3N6ZW5pYSA9IGNvbXBvbmVudCAiWmfFgm9zemVuaWEgaSBwcm9qZWt0eSIgIldvcmtmbG93IHN0YXR1c8OzdywgZ8WCb3Nvd2FuaWUgeiBwcm9naWVtLCB3ZXJ5ZmlrYWNqYSBhZG1pbmlzdHJhdG9yYSwgcHJvamVrdHkgaSBkb2t1bWVudGFjamEgcmVhbGl6YWNqaS4iICJTcHJpbmcgU2VydmljZSIKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICBncm91cCAiV2Fyc3R3YSBpbmZyYXN0cnVrdHVyeSIgewogICAgICAgICAgICAgICAgICAgIHJlcG96eXRvcmlhID0gY29tcG9uZW50ICJSZXBvenl0b3JpYSIgIkRvc3TEmXAgZG8gZGFueWNoLCB6YXB5dGFuaWEgUG9zdEdJUyBpIHBlxYJub3Rla3N0b3dlLiIgIlNwcmluZyBEYXRhIEpQQSwgSGliZXJuYXRlIFNwYXRpYWwiCiAgICAgICAgICAgICAgICAgICAgYXVkeXQgPSBjb21wb25lbnQgIlJlamVzdHIgb3BlcmFjamkiICJaYXBpc3VqZSBrYcW8ZMSFIG9wZXJhY2rEmSBpIGRlY3l6asSZIChrdG8sIGNvLCBraWVkeSkuIiAiU3ByaW5nIEV2ZW50cywgSlBBIgogICAgICAgICAgICAgICAgICAgIGtvbGVqa2EgPSBjb21wb25lbnQgIktsaWVudCBrb2xlamtpIiAiUHVibGlrdWplIHphZGFuaWEgZGxhIFNlcndpc3UgemRqxJnEhyBpIEFJLCBvZGJpZXJhIHd5bmlraS4iICJTcHJpbmcgQU1RUCIKICAgICAgICAgICAgICAgICAgICBlbWFpbCA9IGNvbXBvbmVudCAiUG93aWFkb21pZW5pYSBlLW1haWwiICJXeXN5xYJhIGUtbWFpbGUgbyB6bWlhbmllIHN0YXR1c3UuIiAiU3ByaW5nIE1haWwiCiAgICAgICAgICAgICAgICAgICAgYWRhcHRlcjE5MTE1ID0gY29tcG9uZW50ICJBZGFwdGVyIDE5MTE1IiAiV3ltaWVubnkgYWRhcHRlcjogYXRyYXBhIGFsYm8gcHJhd2R6aXdlIEFQSSAxOTExNS4iICJKYXZhLCBwb3J0IGkgYWRhcHRlciIKICAgICAgICAgICAgICAgICAgICBnZW8gPSBjb21wb25lbnQgIktsaWVudCB1c8WCdWcgZ2VvIiAiR2Vva29kb3dhbmllIGFkcmVzw7N3IGkgc3ByYXdkemFuaWUgd8WCYcWbY2ljaWVsYSB0ZXJlbnUuIiAiU3ByaW5nIFJlc3RDbGllbnQiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGJyb2tlciA9IGNvbnRhaW5lciAiS29sZWprYSBrb211bmlrYXTDs3ciICJBc3luY2hyb25pY3puYSBrb211bmlrYWNqYSBtacSZZHp5IEFQSSBhIHNlcndpc2FtaSB6ZGrEmcSHIGkgQUkuIiAiUmFiYml0TVEiICJRdWV1ZSIKCiAgICAgICAgICAgIHpkamVjaWEgPSBjb250YWluZXIgIlNlcndpcyB6ZGrEmcSHIiAiUHJ6eWptdWplLCBwcnplY2hvd3VqZSBpIHByemV0d2FyemEgemRqxJljaWEgKG1pbmlhdHVyeSwga29tcHJlc2phLCBtZXRhZGFuZSkuIE1vxbxlIGR6aWHFgmHEhyBuYSBvc29ibnltIHNlcndlcnplLiIgIkphdmEsIFNwcmluZyBCb290IgoKICAgICAgICAgICAgYWkgPSBjb250YWluZXIgIlNlcndpcyBBSSIgIkplZG5vIEFQSSBkbGEgd2FsaWRhY2ppLCBrbGFzeWZpa2FjamksIGdydXBvd2FuaWEgemfFgm9zemXFhCBpIG5ha8WCYWRraSAyRC4gV3ltaWVubmkgZG9zdGF3Y3k6IHpld27EmXRyem5lIEFQSSBhbGJvIHfFgmFzbnkgbW9kZWwuIiAiUHl0aG9uLCBGYXN0QVBJIgoKICAgICAgICAgICAgZGIgPSBjb250YWluZXIgIkJhemEgZGFueWNoIiAiVcW8eXRrb3duaWN5LCB6Z8WCb3N6ZW5pYSwgcHJvamVrdHksIGfFgm9zeSwgc3RhdHVzeSwgemdvZHksIHJlamVzdHIgb3BlcmFjamkuIEluZGVrc3kgcGXFgm5vdGVrc3Rvd2UgaSBwcnplc3RyemVubmUuIiAiUG9zdGdyZVNRTCwgUG9zdEdJUyIgIkRhdGFiYXNlIgogICAgICAgICAgICBwbGlraSA9IGNvbnRhaW5lciAiTWFnYXp5biBwbGlrw7N3IiAiWmRqxJljaWEgemfFgm9zemXFhCwgd2l6dWFsaXphY2plIHByb2pla3TDs3csIGRva3VtZW50YWNqYSByZWFsaXphY2ppLiIgIlMzIChNaW5JTykiICJTdG9yYWdlIgogICAgICAgIH0KCiAgICAgICAgaWRwID0gc29mdHdhcmVTeXN0ZW0gIkRvc3Rhd2NhIHRvxbxzYW1vxZtjaSIgIlpld27EmXRyem5lIGxvZ293YW5pZSAoT0F1dGgyIC8gT0lEQyksIG5wLiBHb29nbGUuIiAiRXh0ZXJuYWwiCiAgICAgICAgbWFweSA9IHNvZnR3YXJlU3lzdGVtICJTZXJ3aXMgbWFwIiAiTWFweSBpIGdlb2tvZG93YW5pZSAobnAuIE9wZW5TdHJlZXRNYXApLiIgIkV4dGVybmFsIgogICAgICAgIHJlamVzdHIgPSBzb2Z0d2FyZVN5c3RlbSAiUmVqZXN0ciBncnVudMOzdyIgIkRhbmUgbyB3xYJhxZtjaWNpZWx1IHRlcmVudSAobnAuIEdlb3BvcnRhbCAvIEVHaUIpLiIgIkV4dGVybmFsIgogICAgICAgIHBvd2lhZG9taWVuaWEgPSBzb2Z0d2FyZVN5c3RlbSAiU2Vyd2lzIGUtbWFpbCIgIld5c3nFgmEgcG93aWFkb21pZW5pYSBlLW1haWwgbyB6bWlhbmFjaCBzdGF0dXPDs3cgKFNNVFApLiIgIkV4dGVybmFsIgogICAgICAgIGRvc3Rhd2NhQWkgPSBzb2Z0d2FyZVN5c3RlbSAiRG9zdGF3Y2EgbW9kZWxpIEFJIiAiWmV3bsSZdHJ6bmUgQVBJIG1vZGVsaSAobnAuIENsYXVkZSBBUEkpLiBPcGNqb25hbG5lIOKAkyB6YW1pZW5uaWsgd8WCYXNuZWdvIG1vZGVsdS4iICJFeHRlcm5hbCIKICAgICAgICB3MTkxMTUgPSBzb2Z0d2FyZVN5c3RlbSAiV2Fyc3phd2EgMTkxMTUiICJNaWVqc2tpIHN5c3RlbSB6Z8WCb3N6ZcWELiBSb3pzemVyemVuaWU6IGludGVncmFjamEgcHJ6ZXogd3ltaWVubnkgYWRhcHRlciwgcG9jesSFdGtvd28gYXRyYXBhLiIgIkV4dGVybmFsLE9wdGlvbmFsIgoKICAgICAgICAjIE9zb2J5IC0+IGtvbnRlbmVyeQogICAgICAgIG1pZXN6a2FuaWVjIC0+IHBsb21iYS5tb2JpbGUgIlpnxYJhc3phLCBnxYJvc3VqZSwgcHJvcG9udWplIHByb2pla3R5LCDFm2xlZHppIHN0YXR1cyIKICAgICAgICBhZG1pbiAtPiBwbG9tYmEud2ViICJXZXJ5ZmlrdWplIGkga29yeWd1amUgemfFgm9zemVuaWEsIHphcnrEhWR6YSB1xbx5dGtvd25pa2FtaSIKICAgICAgICB6YXJ6YWRjYSAtPiBwbG9tYmEud2ViICJXeWRhamUgemdvZHksIG9rcmXFm2xhIGRvendvbG9uZSBkemlhxYJhbmlhIgoKICAgICAgICAjIEZyb250ZW5keQogICAgICAgIHBsb21iYS5tb2JpbGUgLT4gcGxvbWJhLmFwaSAiV3l3b8WCdWplIiAiSlNPTi9IVFRQUyIKICAgICAgICBwbG9tYmEud2ViIC0+IHBsb21iYS5hcGkgIld5d2/FgnVqZSIgIkpTT04vSFRUUFMiCiAgICAgICAgcGxvbWJhLm1vYmlsZSAtPiBwbG9tYmEuemRqZWNpYSAiV3lzecWCYSBpIHBvYmllcmEgemRqxJljaWEiICJIVFRQUyIKICAgICAgICBwbG9tYmEud2ViIC0+IHBsb21iYS56ZGplY2lhICJXeXN5xYJhIGkgcG9iaWVyYSB6ZGrEmWNpYSIgIkhUVFBTIgogICAgICAgIHBsb21iYS5tb2JpbGUgLT4gaWRwICJMb2d1amUgdcW8eXRrb3duaWthIiAiT0lEQyIKICAgICAgICBwbG9tYmEud2ViIC0+IGlkcCAiTG9ndWplIHXFvHl0a293bmlrYSIgIk9JREMiCiAgICAgICAgcGxvbWJhLm1vYmlsZSAtPiBtYXB5ICJQb2JpZXJhIGthZmVsa2kgbWFweSIgIkhUVFBTIgogICAgICAgIHBsb21iYS53ZWIgLT4gbWFweSAiUG9iaWVyYSBrYWZlbGtpIG1hcHkiICJIVFRQUyIKCiAgICAgICAgIyBBUEkKICAgICAgICBwbG9tYmEuYXBpIC0+IHBsb21iYS5kYiAiQ3p5dGEgaSB6YXBpc3VqZSIgIkpEQkMiCiAgICAgICAgcGxvbWJhLmFwaSAtPiBwbG9tYmEuYnJva2VyICJQdWJsaWt1amUgemFkYW5pYSwgb2RiaWVyYSB3eW5pa2kiICJBTVFQIgogICAgICAgIHBsb21iYS5hcGkgLT4gaWRwICJXZXJ5ZmlrdWplIHRva2VueSIgIk9JREMvSldLUyIKICAgICAgICBwbG9tYmEuYXBpIC0+IG1hcHkgIkdlb2tvZHVqZSBhZHJlc3kiICJIVFRQUyIKICAgICAgICBwbG9tYmEuYXBpIC0+IHJlamVzdHIgIlNwcmF3ZHphIHfFgmHFm2NpY2llbGEgdGVyZW51IiAiSFRUUFMiCiAgICAgICAgcGxvbWJhLmFwaSAtPiBwb3dpYWRvbWllbmlhICJXeXN5xYJhIGUtbWFpbGUgbyB6bWlhbmllIHN0YXR1c3UiICJTTVRQIgogICAgICAgIHBsb21iYS5hcGkgLT4gdzE5MTE1ICJQcnpla2F6dWplIHpnxYJvc3plbmlhIChhZGFwdGVyKSIgIkhUVFBTIgoKICAgICAgICAjIEMzOiBrb21wb25lbnR5IEFQSSBQbG9tYnkKICAgICAgICBwbG9tYmEud2ViIC0+IHBsb21iYS5hcGkua29udHJvbGVyeSAiV3l3b8WCdWplIiAiSlNPTi9IVFRQUyIKICAgICAgICBwbG9tYmEubW9iaWxlIC0+IHBsb21iYS5hcGkua29udHJvbGVyeSAiV3l3b8WCdWplIiAiSlNPTi9IVFRQUyIKICAgICAgICBwbG9tYmEuYXBpLmtvbnRyb2xlcnkgLT4gcGxvbWJhLmFwaS5iZXpwaWVjemVuc3R3byAiU3ByYXdkemEgdXByYXduaWVuaWEiCiAgICAgICAgcGxvbWJhLmFwaS5iZXpwaWVjemVuc3R3byAtPiBpZHAgIldlcnlmaWt1amUgdG9rZW55IiAiT0lEQy9KV0tTIgogICAgICAgIHBsb21iYS5hcGkuYmV6cGllY3plbnN0d28gLT4gcGxvbWJhLmFwaS5rb250YSAiUG9iaWVyYSByb2xlIHXFvHl0a293bmlrYSIKICAgICAgICBwbG9tYmEuYXBpLmtvbnRyb2xlcnkgLT4gcGxvbWJhLmFwaS5rb250YSAiVcW8eXdhIgogICAgICAgIHBsb21iYS5hcGkua29udHJvbGVyeSAtPiBwbG9tYmEuYXBpLnd5c3p1a2l3YW5pZSAiVcW8eXdhIgogICAgICAgIHBsb21iYS5hcGkua29udHJvbGVyeSAtPiBwbG9tYmEuYXBpLnpnb2R5ICJVxbx5d2EiCiAgICAgICAgcGxvbWJhLmFwaS5rb250cm9sZXJ5IC0+IHBsb21iYS5hcGkuemdsb3N6ZW5pYSAiVcW8eXdhIgogICAgICAgIHBsb21iYS5hcGkuemdvZHkgLT4gcGxvbWJhLmFwaS56Z2xvc3plbmlhICJabWllbmlhIHN0YXR1cyBwcm9qZWt0dSBwbyBkZWN5emppIgogICAgICAgIHBsb21iYS5hcGkua29udGEgLT4gcGxvbWJhLmFwaS5yZXBvenl0b3JpYSAiQ3p5dGEgaSB6YXBpc3VqZSIKICAgICAgICBwbG9tYmEuYXBpLnd5c3p1a2l3YW5pZSAtPiBwbG9tYmEuYXBpLnJlcG96eXRvcmlhICJXeWtvbnVqZSB6YXB5dGFuaWEiCiAgICAgICAgcGxvbWJhLmFwaS56Z29keSAtPiBwbG9tYmEuYXBpLnJlcG96eXRvcmlhICJDenl0YSBpIHphcGlzdWplIgogICAgICAgIHBsb21iYS5hcGkuemdsb3N6ZW5pYSAtPiBwbG9tYmEuYXBpLnJlcG96eXRvcmlhICJDenl0YSBpIHphcGlzdWplIgogICAgICAgIHBsb21iYS5hcGkuemdsb3N6ZW5pYSAtPiBwbG9tYmEuYXBpLmF1ZHl0ICJSZWplc3RydWplIG9wZXJhY2plIGkgZGVjeXpqZSIKICAgICAgICBwbG9tYmEuYXBpLmF1ZHl0IC0+IHBsb21iYS5hcGkucmVwb3p5dG9yaWEgIlphcGlzdWplIHdwaXN5IgogICAgICAgIHBsb21iYS5hcGkuemdsb3N6ZW5pYSAtPiBwbG9tYmEuYXBpLmtvbGVqa2EgIlpsZWNhIHByemV0d2FyemFuaWUsIGRvc3RhamUgd3luaWtpIgogICAgICAgIHBsb21iYS5hcGkuemdsb3N6ZW5pYSAtPiBwbG9tYmEuYXBpLmVtYWlsICJaZ8WCYXN6YSB6bWlhbsSZIHN0YXR1c3UiCiAgICAgICAgcGxvbWJhLmFwaS56Z2xvc3plbmlhIC0+IHBsb21iYS5hcGkuYWRhcHRlcjE5MTE1ICJQcnpla2F6dWplIHpnxYJvc3plbmlhIgogICAgICAgIHBsb21iYS5hcGkuemdsb3N6ZW5pYSAtPiBwbG9tYmEuYXBpLmdlbyAiR2Vva29kdWplLCBzcHJhd2R6YSB3xYJhxZtjaWNpZWxhIgogICAgICAgIHBsb21iYS5hcGkucmVwb3p5dG9yaWEgLT4gcGxvbWJhLmRiICJDenl0YSBpIHphcGlzdWplIiAiSkRCQyIKICAgICAgICBwbG9tYmEuYXBpLmtvbGVqa2EgLT4gcGxvbWJhLmJyb2tlciAiUHVibGlrdWplIHphZGFuaWEsIG9kYmllcmEgd3luaWtpIiAiQU1RUCIKICAgICAgICBwbG9tYmEuYXBpLmVtYWlsIC0+IHBvd2lhZG9taWVuaWEgIld5c3nFgmEgZS1tYWlsZSIgIlNNVFAiCiAgICAgICAgcGxvbWJhLmFwaS5hZGFwdGVyMTkxMTUgLT4gdzE5MTE1ICJQcnpla2F6dWplIHpnxYJvc3plbmlhIiAiSFRUUFMiCiAgICAgICAgcGxvbWJhLmFwaS5nZW8gLT4gbWFweSAiR2Vva29kdWplIGFkcmVzeSIgIkhUVFBTIgogICAgICAgIHBsb21iYS5hcGkuZ2VvIC0+IHJlamVzdHIgIlNwcmF3ZHphIHfFgmHFm2NpY2llbGEgdGVyZW51IiAiSFRUUFMiCgogICAgICAgICMgU2Vyd2lzIHpkasSZxIcKICAgICAgICBwbG9tYmEuemRqZWNpYSAtPiBwbG9tYmEuYnJva2VyICJPZGJpZXJhIHphZGFuaWEsIHB1Ymxpa3VqZSB3eW5pa2kgcHJ6ZXR3YXJ6YW5pYSIgIkFNUVAiCiAgICAgICAgcGxvbWJhLnpkamVjaWEgLT4gcGxvbWJhLnBsaWtpICJaYXBpc3VqZSBpIG9kY3p5dHVqZSBwbGlraSIgIlMzIEFQSSIKCiAgICAgICAgIyBTZXJ3aXMgQUkKICAgICAgICBwbG9tYmEuYWkgLT4gcGxvbWJhLmJyb2tlciAiT2RiaWVyYSB6YWRhbmlhLCBwdWJsaWt1amUgd3luaWtpIGFuYWxpenkiICJBTVFQIgogICAgICAgIHBsb21iYS5haSAtPiBwbG9tYmEucGxpa2kgIk9kY3p5dHVqZSB6ZGrEmWNpYSwgemFwaXN1amUgbmFrxYJhZGtpIiAiUzMgQVBJIgogICAgICAgIHBsb21iYS5haSAtPiBkb3N0YXdjYUFpICJXeXN5xYJhIHphcHl0YW5pYSBkbyBtb2RlbHUgKG9wY2pvbmFsbmllKSIgIkhUVFBTIgogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBzeXN0ZW1Db250ZXh0IHBsb21iYSAiQzEtS29udGVrc3QiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9sYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgICMgSmVkZW4gd2lkb2sgQzIsIHVrxYJhZCByxJljem55IChwb3p5Y2plIHcgd29ya3NwYWNlLmpzb24pLgogICAgICAgICMgTG9nb3dhbmllIGkga2FmZWxraSBtYXAgeiBhcGxpa2Fjamkgc8SFIHcgbW9kZWx1LCBhbGUgdWtyeXRlLCDFvGVieSBuaWUga3J6ecW8b3dhxIcgbGluaWkuCiAgICAgICAgY29udGFpbmVyIHBsb21iYSAiQzItS29udGVuZXJ5IiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBleGNsdWRlICJwbG9tYmEubW9iaWxlIC0+IGlkcCIKICAgICAgICAgICAgZXhjbHVkZSAicGxvbWJhLndlYiAtPiBpZHAiCiAgICAgICAgICAgIGV4Y2x1ZGUgInBsb21iYS5tb2JpbGUgLT4gbWFweSIKICAgICAgICAgICAgZXhjbHVkZSAicGxvbWJhLndlYiAtPiBtYXB5IgogICAgICAgIH0KCiAgICAgICAgIyBKZWRlbiB3aWRvayBDMywgdWvFgmFkIHLEmWN6bnk6IHdpZXJzemUgPSB3YXJzdHd5LCB6ZXduxJl0cnpuZSB6YWxlxbxub8WbY2kgbmEgZG9sZS4KICAgICAgICAjIFBva2F6dWplIHRlxbwgcmVzenTEmSBzeXN0ZW11IHogQzIsIMW8ZWJ5IEMzIGJ5xYIgcHJ6eWJsacW8ZW5pZW0gQzIuCiAgICAgICAgY29tcG9uZW50IHBsb21iYS5hcGkgIkMzLUFQSSIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgaW5jbHVkZSBtaWVzemthbmllYyBhZG1pbiB6YXJ6YWRjYSBwbG9tYmEuemRqZWNpYSBwbG9tYmEuYWkgcGxvbWJhLnBsaWtpIGRvc3Rhd2NhQWkKICAgICAgICAgICAgZXhjbHVkZSAicGxvbWJhLndlYiAtPiBpZHAiCiAgICAgICAgICAgIGV4Y2x1ZGUgInBsb21iYS5tb2JpbGUgLT4gaWRwIgogICAgICAgICAgICBleGNsdWRlICJwbG9tYmEud2ViIC0+IG1hcHkiCiAgICAgICAgICAgIGV4Y2x1ZGUgInBsb21iYS5tb2JpbGUgLT4gbWFweSIKICAgICAgICB9CgogICAgICAgIHN0eWxlcyB7CiAgICAgICAgICAgIGVsZW1lbnQgIlBlcnNvbiIgewogICAgICAgICAgICAgICAgc2hhcGUgUGVyc29uCiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMwODQyN2IKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTb2Z0d2FyZSBTeXN0ZW0iIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzExNjhiZAogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkNvbnRhaW5lciIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNDM4ZGQ1CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiTW9iaWxlIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBNb2JpbGVEZXZpY2VQb3J0cmFpdAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIldlYiBCcm93c2VyIiB7CiAgICAgICAgICAgICAgICBzaGFwZSBXZWJCcm93c2VyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiRGF0YWJhc2UiIHsKICAgICAgICAgICAgICAgIHNoYXBlIEN5bGluZGVyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU3RvcmFnZSIgewogICAgICAgICAgICAgICAgc2hhcGUgRm9sZGVyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiUXVldWUiIHsKICAgICAgICAgICAgICAgIHNoYXBlIFBpcGUKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJFeHRlcm5hbCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjOTk5OTk5CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29tcG9uZW50IiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICM4NWJiZjAKICAgICAgICAgICAgICAgIGNvbG9yICMwMDAwMDAKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJHcm91cCIgewogICAgICAgICAgICAgICAgY29sb3IgIzg1YmJmMAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIk9wdGlvbmFsIiB7CiAgICAgICAgICAgICAgICBib3JkZXIgRGFzaGVkCiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9Cn0=",
+    "structurizr.inspection.error" : "33",
     "structurizr.inspection.info" : "0",
     "structurizr.inspection.ignore" : "0",
     "structurizr.inspection.warning" : "0"
@@ -936,7 +1536,7 @@
       } ]
     } ],
     "configuration" : {
-      "lastSavedView" : "C3-API",
+      "lastSavedView" : "C4-Wdrozenie",
       "styles" : {
         "elements" : [ {
           "background" : "#85bbf0",
@@ -950,11 +1550,22 @@
           "shape" : "Cylinder",
           "tag" : "Database"
         }, {
+          "stroke" : "#888888",
+          "strokeWidth" : 2,
+          "tag" : "Deployment Node"
+        }, {
+          "border" : "Dotted",
+          "tag" : "Dostawca"
+        }, {
           "background" : "#999999",
           "tag" : "External"
         }, {
           "color" : "#85bbf0",
           "tag" : "Group"
+        }, {
+          "background" : "#e0e0e0",
+          "color" : "#000000",
+          "tag" : "Infrastructure Node"
         }, {
           "shape" : "MobileDevicePortrait",
           "tag" : "Mobile"
@@ -966,6 +1577,9 @@
           "color" : "#ffffff",
           "shape" : "Person",
           "tag" : "Person"
+        }, {
+          "shape" : "Ellipse",
+          "tag" : "Proxy"
         }, {
           "shape" : "Pipe",
           "tag" : "Queue"
@@ -979,6 +1593,12 @@
         }, {
           "shape" : "WebBrowser",
           "tag" : "Web Browser"
+        } ],
+        "relationships" : [ {
+          "color" : "#c62828",
+          "position" : 70,
+          "tag" : "Wdrozenie",
+          "thickness" : 3
         } ]
       },
       "terminology" : { }
@@ -1101,6 +1721,173 @@
         "id" : "86"
       }, {
         "id" : "87"
+      } ],
+      "softwareSystemId" : "4"
+    } ],
+    "deploymentViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 200,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 300,
+        "vertices" : true
+      },
+      "description" : "Produkcja w klastrze Kubernetes (k3s) na serwerze VPS w OVH, CI (Jenkins, Nexus) na maszynie w Azure, obrazy Dockera i paczki .jar w Nexusie. Usługi zewnętrzne (logowanie, mapy, e-mail, AI, 19115) – zob. C1 i C2.",
+      "elements" : [ {
+        "id" : "89",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "90",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "91",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "92",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "93",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "94",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "95",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "96",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "97",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "98",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "99",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "100",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "101",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "102",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "103",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "104",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "105",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "106",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "107",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "110",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "111",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "114",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "115",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "116",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "117",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "121",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "122",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "124",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "125",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "128",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "environment" : "Produkcja",
+      "key" : "C4-Wdrozenie",
+      "name" : "Deployment View: Plomba - Produkcja",
+      "order" : 4,
+      "relationships" : [ {
+        "id" : "118"
+      }, {
+        "id" : "119"
+      }, {
+        "id" : "120"
+      }, {
+        "id" : "123"
+      }, {
+        "id" : "126"
+      }, {
+        "id" : "127"
+      }, {
+        "id" : "145"
+      }, {
+        "id" : "146"
+      }, {
+        "id" : "147"
+      }, {
+        "id" : "148"
+      }, {
+        "id" : "149"
+      }, {
+        "id" : "150"
+      }, {
+        "id" : "151"
+      }, {
+        "id" : "152"
+      }, {
+        "id" : "153"
       } ],
       "softwareSystemId" : "4"
     } ],
