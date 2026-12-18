@@ -105,3 +105,17 @@ sudo kubectl -n plomba rollout status deployment/api
 ```
 
 Kopie API są podmieniane po kolei, bez przerwy w działaniu. Powrót do poprzedniej wersji: `sudo kubectl -n plomba rollout undo deployment/api`.
+
+## Automatyczne wdrożenie z Jenkinsa
+
+Po merge do `main` Jenkins buduje obraz, wysyła go do rejestru Dockera w Nexusie (przez Caddy, HTTPS), podmienia obraz w Deployment `api` i sprawdza `/hello`.
+
+Jednorazowa konfiguracja:
+
+1. **Nexus** (maszyna CI): repozytorium `docker-hosted` (docker hosted, HTTP 8083, bez dostępu anonimowego, Disable redeploy), realm *Docker Bearer Token Realm*, role `docker-push` (`nx-repository-view-docker-docker-hosted-*`) i `docker-pull` (`…-browse`, `…-read`), użytkownik `jenkins` z rolą `docker-push`, użytkownik `k3s-pull` z rolą `docker-pull`.
+2. **Caddy** (maszyna CI): `docker compose -f caddy/compose.yaml up -d`. Zapora Azure: 443 tylko dla serwera OVH i maszyny CI, 80 dla Let's Encrypt.
+3. **k3s – logowanie do rejestru** (serwer OVH): w `/etc/rancher/k3s/registries.yaml` login `k3s-pull` dla rejestru `plomba-dev.austriaeast.cloudapp.azure.com` ([K3s – Private Registry](https://docs.k3s.io/installation/private-registry)), `chmod 600`, potem `sudo systemctl restart k3s`.
+4. **Konto Jenkinsa w k3s** (serwer OVH): `kubectl apply -f 50-jenkins-deployer.yaml` i `sudo ufw allow from <IP maszyny CI> to any port 6443 proto tcp`. Kubeconfig dla Jenkinsa: token i `ca.crt` z sekretu `jenkins-deployer-token`, serwer `https://139.99.100.8:6443` - nie trafia do repozytorium.
+5. **Jenkins** (maszyna CI): w `jenkins-ci/.env` ustaw `DOCKER_GID`, `REGISTRY_HOST`, `K3S_KUBECONFIG_B64` (wzór w `env.example`), potem `docker compose up -d --build` w `jenkins-ci/`.
+
+Ręczne wycofanie wersji: `kubectl -n plomba rollout undo deployment/api`.

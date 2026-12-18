@@ -51,6 +51,12 @@ credentials:
               username: "jenkins"
               password: "${NEXUS_JENKINS_PASSWORD}"
               description: "Nexus deploy user"
+          - file:
+              scope: GLOBAL
+              id: "k3s-deployer-kubeconfig"
+              fileName: "kubeconfig"
+              secretBytes: "${K3S_KUBECONFIG_B64}"
+              description: "kubeconfig of the jenkins-deployer account (k3s, RBAC)"
 
 jobs:
   - script: >
