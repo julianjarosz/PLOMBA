@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+msg_file="${1:?Missing path to commit message file}"
+first_line="$(head -n 1 "$msg_file" | tr -d '\r')"
+
+# Allow automatic Git commits
+if [[ "$first_line" =~ ^(Merge|Revert|fixup!|squash!)\  ]]; then
+    exit 0
+fi
+
+# 1. Enforce Conventional Commits
+cc_regex='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([A-Za-z0-9._/-]+\))?!?: .+'
+if [[ ! "$first_line" =~ $cc_regex ]]; then
+    cat >&2 <<EOF
+Commit aborted: message does not follow Conventional Commits format.
+
+Received:
+  $first_line
+
+Expected format:
+  <type>(KAN-XX): <short description> [#time 1h 30m]
+
+Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert
+Example:
+  feat(KAN-63): add POST /api/reports endpoint #time 1h 30m
+EOF
+    exit 1
+fi
+
+# 2. Block lowercase Jira issue keys (Jira ignores lowercase in Smart Commits)
+if [[ "$first_line" =~ (^|[^A-Za-z0-9])kan-[0-9]+([^0-9]|$) ]]; then
+    cat >&2 <<EOF
+Commit aborted: Jira issue key must be UPPERCASE (e.g. KAN-63), otherwise Jira ignores Smart Commits.
+
+Received:
+  $first_line
+EOF
+    exit 1
+fi
+
+# 3. Validate #time syntax (if present)
+if [[ "$first_line" == *"#time"* ]]; then
+    if [[ ! "$first_line" =~ (^|[^A-Z0-9])KAN-[0-9]+([^0-9]|$) ]]; then
+        cat >&2 <<EOF
+Commit aborted: #time requires a Jira issue key (KAN-XX) on the first line.
+
+Received:
+  $first_line
+
+Example:
+  feat(KAN-63): add report endpoint #time 1h 30m
+EOF
+        exit 1
+    fi
+
+    time_regex='#time[[:space:]]+([0-9]+[wdhm]([[:space:]]+[0-9]+[wdhm])*)([[:space:]]|$)'
+    if [[ ! "$first_line" =~ $time_regex ]]; then
+        cat >&2 <<EOF
+Commit aborted: invalid #time format (Jira requires integer w/d/h/m units, e.g. 1h 30m, 45m).
+
+Received:
+  $first_line
+
+Example:
+  feat(KAN-63): add report endpoint #time 1h 30m
+EOF
+        exit 1
+    fi
+fi
+
+# 4. Non-blocking reminders
+if [[ ! "$first_line" =~ (^|[^A-Z0-9])KAN-[0-9]+([^0-9]|$) ]]; then
+    echo "Warning: no Jira issue key (e.g. KAN-63) in commit message — commit will not link to Jira." >&2
+elif [[ "$first_line" != *"#time"* ]]; then
+    echo "Tip: you can log work directly from a commit by adding e.g. #time 1h 30m." >&2
+fi
