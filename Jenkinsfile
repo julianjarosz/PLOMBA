@@ -47,10 +47,48 @@ pipeline {
                 }
             }
         }
+        stage('Build image') {
+            steps {
+                script {
+                   // image tag = SHA (ADR 7)
+                    env.IMAGE = "${env.REGISTRY_HOST}/plomba-api:${sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()}"
+                }
+                dir("${PROJECT_DIR}") {
+                    sh 'docker build -t "$IMAGE" .'
+                }
+            }
+        }
+        stage('Push image') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'nexus-creds',
+                                                  usernameVariable: 'NEXUS_USERNAME',
+                                                  passwordVariable: 'NEXUS_PASSWORD')]) {
+                    sh 'echo "$NEXUS_PASSWORD" | docker login "$REGISTRY_HOST" -u "$NEXUS_USERNAME" --password-stdin'
+                    // tags are immutable (disable redeploy)
+                    sh 'docker manifest inspect "$IMAGE" > /dev/null 2>&1 && echo "Obraz $IMAGE jest już w rejestrze" || docker push "$IMAGE"'
+                }
+            }
+        }
+        stage('Deploy to k3s') {
+            steps {
+                withCredentials([file(credentialsId: 'k3s-deployer-kubeconfig', variable: 'KUBECONFIG')]) {
+                    sh 'kubectl -n plomba set image deployment/api api="$IMAGE"'
+                    sh 'kubectl -n plomba rollout status deployment/api --timeout=300s'
+                }
+            }
+        }
+        stage('Test /hello') {
+            steps {
+                sh 'curl -fsS https://139-99-100-8.sslip.io/hello'
+            }
+        }
     }
 
     post {
         always {
+            sh 'docker logout "$REGISTRY_HOST" > /dev/null 2>&1 || true'
+            sh '[ -n "$IMAGE" ] && docker image rm "$IMAGE" > /dev/null 2>&1 || true'
+
             // "Tests" in Jenkins
             junit allowEmptyResults: true, testResults: "${PROJECT_DIR}/target/surefire-reports/*.xml"
 

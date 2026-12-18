@@ -129,10 +129,13 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
 
             azure = deploymentNode "Microsoft Azure" "Dostawca chmury." "Chmura" {
                 tags "Dostawca"
-                vmCi = deploymentNode "Maszyna wirtualna CI" "Włączana na czas pracy zespołu. Gdy jest wyłączona, produkcja działa dalej na pobranych obrazach. Statyczny publiczny adres IP. Port repozytorium Dockera (HTTPS) otwarty tylko dla adresu serwera produkcyjnego, panele tylko przez tunel SSH." "Ubuntu LTS" {
-                    dockerCi = deploymentNode "Docker" "Jenkins i Nexus uruchamiane przez Docker Compose (konfiguracja w repo, JCasC)." "Docker Compose" {
-                        jenkins = infrastructureNode "Jenkins" "CI: buduje, testuje, tworzy obrazy Dockera i wdraża nowe wersje. Pobiera kod z GitHuba." "Jenkins LTS"
-                        nexus = infrastructureNode "Nexus" "Repozytorium artefaktów: biblioteki i wersje .jar (Maven) oraz obrazy Dockera oznaczone SHA commita (HTTPS)." "Sonatype Nexus"
+                vmCi = deploymentNode "Maszyna wirtualna CI" "Włączana na czas pracy zespołu. Gdy jest wyłączona, produkcja działa dalej na pobranych obrazach. Statyczny publiczny adres IP. Adres plomba-dev.austriaeast.cloudapp.azure.com. Port 443 (rejestr Dockera) otwarty tylko dla serwera produkcyjnego, port 80 tylko dla Let's Encrypt, panele Jenkinsa i Nexusa tylko przez tunel SSH." "Ubuntu LTS" {
+                    dockerCi = deploymentNode "Docker" "Jenkins, Nexus i Caddy uruchamiane przez Docker Compose (konfiguracja w repo, JCasC)." "Docker Compose" {
+                        jenkins = infrastructureNode "Jenkins" "CI: buduje, testuje, tworzy obrazy Dockera (przez socket Dockera maszyny) i wdraża nowe wersje. Pobiera kod z GitHuba." "Jenkins LTS"
+                        nexus = infrastructureNode "Nexus" "Repozytorium artefaktów: biblioteki i wersje .jar (Maven) oraz obrazy Dockera oznaczone SHA commita (repozytorium docker-hosted)." "Sonatype Nexus"
+                        caddy = infrastructureNode "Reverse proxy rejestru" "Wystawia tylko repozytorium Dockera z Nexusa przez HTTPS (certyfikat Let's Encrypt odnawiany automatycznie)." "Caddy" {
+                            tags "Proxy"
+                        }
                     }
                 }
             }
@@ -192,9 +195,11 @@ workspace "Plomba" "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w p
         produkcja.ovh.vps.k3s.ingress -> produkcja.ovh.vps.k3s.ns.zdjeciaDep.zdjeciaI "Przekazuje wysyłanie i pobieranie zdjęć" "HTTP"
 
         # Wdrożenie: CI i dostarczanie nowych wersji
-        produkcja.azure.vmCi.dockerCi.jenkins -> produkcja.azure.vmCi.dockerCi.nexus "Pobiera biblioteki, publikuje wersje .jar i obrazy (tag: SHA commita)" "HTTP"
+        produkcja.azure.vmCi.dockerCi.jenkins -> produkcja.azure.vmCi.dockerCi.nexus "Pobiera biblioteki, publikuje wersje .jar" "HTTP"
+        produkcja.azure.vmCi.dockerCi.jenkins -> produkcja.azure.vmCi.dockerCi.caddy "Wysyła obrazy API (tag: SHA commita)" "HTTPS"
+        produkcja.azure.vmCi.dockerCi.caddy -> produkcja.azure.vmCi.dockerCi.nexus "Przekazuje żądania rejestru Dockera" "HTTP, port 8083"
         produkcja.azure.vmCi.dockerCi.jenkins -> produkcja.ovh.vps.k3s.k8sApi "Wdraża obraz o tagu SHA (kubectl set image), konto z RBAC" "HTTPS, port 6443" "Wdrozenie"
-        produkcja.ovh.vps.k3s.k8sApi -> produkcja.azure.vmCi.dockerCi.nexus "Pobiera obrazy kontenerów" "HTTPS"
+        produkcja.ovh.vps.k3s.k8sApi -> produkcja.azure.vmCi.dockerCi.caddy "Pobiera obrazy kontenerów (konto k3s-pull, tylko odczyt)" "HTTPS"
         produkcja.ovh.vps.k3s.k8sApi -> produkcja.ovh.vps.k3s.ns.apiDep.apiI "Podmienia kopie po kolei (rolling update)" "Kubernetes"
     }
 

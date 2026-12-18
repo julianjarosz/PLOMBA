@@ -5,7 +5,7 @@
   "description" : "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w przestrzeni miejskiej Warszawy",
   "documentation" : { },
   "id" : 1,
-  "lastModifiedDate" : "2026-12-17T11:18:22Z",
+  "lastModifiedDate" : "2026-12-18T17:39:22Z",
   "model" : {
     "deploymentNodes" : [ {
       "containerInstances" : [ {
@@ -18,36 +18,36 @@
         },
         "relationships" : [ {
           "description" : "Wywołuje",
-          "destinationId" : "107",
-          "id" : "108",
+          "destinationId" : "108",
+          "id" : "109",
           "linkedRelationshipId" : "37",
           "sourceId" : "90",
           "technology" : "JSON/HTTPS"
         }, {
           "description" : "Wysyła i pobiera zdjęcia",
-          "destinationId" : "111",
-          "id" : "112",
+          "destinationId" : "112",
+          "id" : "113",
           "linkedRelationshipId" : "39",
           "sourceId" : "90",
           "technology" : "HTTPS"
         }, {
           "description" : "Loguje użytkownika",
-          "destinationId" : "129",
-          "id" : "130",
+          "destinationId" : "130",
+          "id" : "131",
           "linkedRelationshipId" : "41",
           "sourceId" : "90",
           "technology" : "OIDC"
         }, {
           "description" : "Pobiera kafelki mapy",
-          "destinationId" : "133",
-          "id" : "134",
+          "destinationId" : "134",
+          "id" : "135",
           "linkedRelationshipId" : "44",
           "sourceId" : "90",
           "technology" : "HTTPS"
         }, {
           "description" : "Wysyła zapytania i zdjęcia",
-          "destinationId" : "102",
-          "id" : "145",
+          "destinationId" : "103",
+          "id" : "146",
           "sourceId" : "90",
           "tags" : "Relationship",
           "technology" : "HTTPS"
@@ -75,36 +75,36 @@
         },
         "relationships" : [ {
           "description" : "Wywołuje",
-          "destinationId" : "107",
-          "id" : "109",
+          "destinationId" : "108",
+          "id" : "110",
           "linkedRelationshipId" : "38",
           "sourceId" : "92",
           "technology" : "JSON/HTTPS"
         }, {
           "description" : "Wysyła i pobiera zdjęcia",
-          "destinationId" : "111",
-          "id" : "113",
+          "destinationId" : "112",
+          "id" : "114",
           "linkedRelationshipId" : "40",
           "sourceId" : "92",
           "technology" : "HTTPS"
         }, {
           "description" : "Loguje użytkownika",
-          "destinationId" : "129",
-          "id" : "131",
+          "destinationId" : "130",
+          "id" : "132",
           "linkedRelationshipId" : "43",
           "sourceId" : "92",
           "technology" : "OIDC"
         }, {
           "description" : "Pobiera kafelki mapy",
-          "destinationId" : "133",
-          "id" : "135",
+          "destinationId" : "134",
+          "id" : "136",
           "linkedRelationshipId" : "46",
           "sourceId" : "92",
           "technology" : "HTTPS"
         }, {
           "description" : "Pobiera panel, wysyła zapytania",
-          "destinationId" : "102",
-          "id" : "146",
+          "destinationId" : "103",
+          "id" : "147",
           "sourceId" : "92",
           "tags" : "Relationship",
           "technology" : "HTTPS"
@@ -124,11 +124,11 @@
     }, {
       "children" : [ {
         "children" : [ {
-          "description" : "Jenkins i Nexus uruchamiane przez Docker Compose (konfiguracja w repo, JCasC).",
+          "description" : "Jenkins, Nexus i Caddy uruchamiane przez Docker Compose (konfiguracja w repo, JCasC).",
           "environment" : "Produkcja",
           "id" : "95",
           "infrastructureNodes" : [ {
-            "description" : "CI: buduje, testuje, tworzy obrazy Dockera i wdraża nowe wersje. Pobiera kod z GitHuba.",
+            "description" : "CI: buduje, testuje, tworzy obrazy Dockera (przez socket Dockera maszyny) i wdraża nowe wersje. Pobiera kod z GitHuba.",
             "environment" : "Produkcja",
             "id" : "96",
             "name" : "Jenkins",
@@ -136,16 +136,23 @@
               "structurizr.dsl.identifier" : "produkcja.azure.vmCi.dockerCi.jenkins"
             },
             "relationships" : [ {
-              "description" : "Pobiera biblioteki, publikuje wersje .jar i obrazy (tag: SHA commita)",
+              "description" : "Pobiera biblioteki, publikuje wersje .jar",
               "destinationId" : "97",
-              "id" : "150",
+              "id" : "151",
               "sourceId" : "96",
               "tags" : "Relationship",
               "technology" : "HTTP"
             }, {
+              "description" : "Wysyła obrazy API (tag: SHA commita)",
+              "destinationId" : "98",
+              "id" : "152",
+              "sourceId" : "96",
+              "tags" : "Relationship",
+              "technology" : "HTTPS"
+            }, {
               "description" : "Wdraża obraz o tagu SHA (kubectl set image), konto z RBAC",
-              "destinationId" : "101",
-              "id" : "151",
+              "destinationId" : "102",
+              "id" : "154",
               "sourceId" : "96",
               "tags" : "Relationship,Wdrozenie",
               "technology" : "HTTPS, port 6443"
@@ -153,7 +160,7 @@
             "tags" : "Element,Infrastructure Node",
             "technology" : "Jenkins LTS"
           }, {
-            "description" : "Repozytorium artefaktów: biblioteki i wersje .jar (Maven) oraz obrazy Dockera oznaczone SHA commita (HTTPS).",
+            "description" : "Repozytorium artefaktów: biblioteki i wersje .jar (Maven) oraz obrazy Dockera oznaczone SHA commita (repozytorium docker-hosted).",
             "environment" : "Produkcja",
             "id" : "97",
             "name" : "Nexus",
@@ -162,6 +169,24 @@
             },
             "tags" : "Element,Infrastructure Node",
             "technology" : "Sonatype Nexus"
+          }, {
+            "description" : "Wystawia tylko repozytorium Dockera z Nexusa przez HTTPS (certyfikat Let's Encrypt odnawiany automatycznie).",
+            "environment" : "Produkcja",
+            "id" : "98",
+            "name" : "Reverse proxy rejestru",
+            "properties" : {
+              "structurizr.dsl.identifier" : "produkcja.azure.vmCi.dockerCi.caddy"
+            },
+            "relationships" : [ {
+              "description" : "Przekazuje żądania rejestru Dockera",
+              "destinationId" : "97",
+              "id" : "153",
+              "sourceId" : "98",
+              "tags" : "Relationship",
+              "technology" : "HTTP, port 8083"
+            } ],
+            "tags" : "Element,Infrastructure Node,Proxy",
+            "technology" : "Caddy"
           } ],
           "instances" : "1",
           "name" : "Docker",
@@ -171,7 +196,7 @@
           "tags" : "Element,Deployment Node",
           "technology" : "Docker Compose"
         } ],
-        "description" : "Włączana na czas pracy zespołu. Gdy jest wyłączona, produkcja działa dalej na pobranych obrazach. Statyczny publiczny adres IP. Port repozytorium Dockera (HTTPS) otwarty tylko dla adresu serwera produkcyjnego, panele tylko przez tunel SSH.",
+        "description" : "Włączana na czas pracy zespołu. Gdy jest wyłączona, produkcja działa dalej na pobranych obrazach. Statyczny publiczny adres IP. Adres plomba-dev.austriaeast.cloudapp.azure.com. Port 443 (rejestr Dockera) otwarty tylko dla serwera produkcyjnego, port 80 tylko dla Let's Encrypt, panele Jenkinsa i Nexusa tylko przez tunel SSH.",
         "environment" : "Produkcja",
         "id" : "94",
         "instances" : "1",
@@ -198,11 +223,11 @@
           "children" : [ {
             "children" : [ {
               "environment" : "Produkcja",
-              "id" : "104",
+              "id" : "105",
               "infrastructureNodes" : [ {
                 "description" : "Pliki aplikacji webowej (HTML, JS).",
                 "environment" : "Produkcja",
-                "id" : "105",
+                "id" : "106",
                 "name" : "Serwer plików panelu",
                 "properties" : {
                   "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.panelDep.panel"
@@ -221,66 +246,66 @@
               "containerInstances" : [ {
                 "containerId" : "7",
                 "environment" : "Produkcja",
-                "id" : "107",
+                "id" : "108",
                 "instanceId" : 1,
                 "properties" : {
                   "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.apiDep.apiI"
                 },
                 "relationships" : [ {
                   "description" : "Publikuje zadania, odbiera wyniki",
-                  "destinationId" : "117",
-                  "id" : "118",
+                  "destinationId" : "118",
+                  "id" : "119",
                   "linkedRelationshipId" : "48",
-                  "sourceId" : "107",
+                  "sourceId" : "108",
                   "technology" : "AMQP"
                 }, {
                   "description" : "Czyta i zapisuje",
-                  "destinationId" : "122",
-                  "id" : "123",
+                  "destinationId" : "123",
+                  "id" : "124",
                   "linkedRelationshipId" : "47",
-                  "sourceId" : "107",
+                  "sourceId" : "108",
                   "technology" : "JDBC"
                 }, {
                   "description" : "Weryfikuje tokeny",
-                  "destinationId" : "129",
-                  "id" : "132",
+                  "destinationId" : "130",
+                  "id" : "133",
                   "linkedRelationshipId" : "49",
-                  "sourceId" : "107",
+                  "sourceId" : "108",
                   "technology" : "OIDC/JWKS"
                 }, {
                   "description" : "Geokoduje adresy",
-                  "destinationId" : "133",
-                  "id" : "136",
+                  "destinationId" : "134",
+                  "id" : "137",
                   "linkedRelationshipId" : "50",
-                  "sourceId" : "107",
+                  "sourceId" : "108",
                   "technology" : "HTTPS"
                 }, {
                   "description" : "Sprawdza właściciela terenu",
-                  "destinationId" : "137",
-                  "id" : "138",
+                  "destinationId" : "138",
+                  "id" : "139",
                   "linkedRelationshipId" : "51",
-                  "sourceId" : "107",
+                  "sourceId" : "108",
                   "technology" : "HTTPS"
                 }, {
                   "description" : "Wysyła e-maile o zmianie statusu",
-                  "destinationId" : "139",
-                  "id" : "140",
+                  "destinationId" : "140",
+                  "id" : "141",
                   "linkedRelationshipId" : "53",
-                  "sourceId" : "107",
+                  "sourceId" : "108",
                   "technology" : "SMTP"
                 }, {
                   "description" : "Przekazuje zgłoszenia (adapter)",
-                  "destinationId" : "143",
-                  "id" : "144",
+                  "destinationId" : "144",
+                  "id" : "145",
                   "linkedRelationshipId" : "55",
-                  "sourceId" : "107",
+                  "sourceId" : "108",
                   "technology" : "HTTPS"
                 } ],
                 "tags" : "Container Instance"
               } ],
               "description" : "Dwie kopie: aktualizacja bez przerwy (rolling update), automatyczny restart po awarii.",
               "environment" : "Produkcja",
-              "id" : "106",
+              "id" : "107",
               "instances" : "2",
               "name" : "Deployment API",
               "properties" : {
@@ -292,30 +317,30 @@
               "containerInstances" : [ {
                 "containerId" : "21",
                 "environment" : "Produkcja",
-                "id" : "111",
+                "id" : "112",
                 "instanceId" : 1,
                 "properties" : {
                   "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.zdjeciaDep.zdjeciaI"
                 },
                 "relationships" : [ {
                   "description" : "Odbiera zadania, publikuje wyniki przetwarzania",
-                  "destinationId" : "117",
-                  "id" : "119",
+                  "destinationId" : "118",
+                  "id" : "120",
                   "linkedRelationshipId" : "83",
-                  "sourceId" : "111",
+                  "sourceId" : "112",
                   "technology" : "AMQP"
                 }, {
                   "description" : "Zapisuje i odczytuje pliki",
-                  "destinationId" : "125",
-                  "id" : "126",
+                  "destinationId" : "126",
+                  "id" : "127",
                   "linkedRelationshipId" : "84",
-                  "sourceId" : "111",
+                  "sourceId" : "112",
                   "technology" : "S3 API"
                 } ],
                 "tags" : "Container Instance"
               } ],
               "environment" : "Produkcja",
-              "id" : "110",
+              "id" : "111",
               "instances" : "1",
               "name" : "Deployment Serwisu zdjęć",
               "properties" : {
@@ -327,37 +352,37 @@
               "containerInstances" : [ {
                 "containerId" : "22",
                 "environment" : "Produkcja",
-                "id" : "115",
+                "id" : "116",
                 "instanceId" : 1,
                 "properties" : {
                   "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.aiDep.aiI"
                 },
                 "relationships" : [ {
                   "description" : "Odbiera zadania, publikuje wyniki analizy",
-                  "destinationId" : "117",
-                  "id" : "120",
+                  "destinationId" : "118",
+                  "id" : "121",
                   "linkedRelationshipId" : "85",
-                  "sourceId" : "115",
+                  "sourceId" : "116",
                   "technology" : "AMQP"
                 }, {
                   "description" : "Odczytuje zdjęcia, zapisuje nakładki",
-                  "destinationId" : "125",
-                  "id" : "127",
+                  "destinationId" : "126",
+                  "id" : "128",
                   "linkedRelationshipId" : "86",
-                  "sourceId" : "115",
+                  "sourceId" : "116",
                   "technology" : "S3 API"
                 }, {
                   "description" : "Wysyła zapytania do modelu (opcjonalnie)",
-                  "destinationId" : "141",
-                  "id" : "142",
+                  "destinationId" : "142",
+                  "id" : "143",
                   "linkedRelationshipId" : "87",
-                  "sourceId" : "115",
+                  "sourceId" : "116",
                   "technology" : "HTTPS"
                 } ],
                 "tags" : "Container Instance"
               } ],
               "environment" : "Produkcja",
-              "id" : "114",
+              "id" : "115",
               "instances" : "1",
               "name" : "Deployment Serwisu AI",
               "properties" : {
@@ -369,7 +394,7 @@
               "containerInstances" : [ {
                 "containerId" : "20",
                 "environment" : "Produkcja",
-                "id" : "117",
+                "id" : "118",
                 "instanceId" : 1,
                 "properties" : {
                   "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.brokerSts.brokerI"
@@ -378,7 +403,7 @@
               } ],
               "description" : "Trwały wolumen.",
               "environment" : "Produkcja",
-              "id" : "116",
+              "id" : "117",
               "instances" : "1",
               "name" : "StatefulSet RabbitMQ",
               "properties" : {
@@ -390,7 +415,7 @@
               "containerInstances" : [ {
                 "containerId" : "23",
                 "environment" : "Produkcja",
-                "id" : "122",
+                "id" : "123",
                 "instanceId" : 1,
                 "properties" : {
                   "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.dbSts.dbI"
@@ -399,7 +424,7 @@
               } ],
               "description" : "Trwały wolumen. Schemat przez migracje Flyway przy starcie API.",
               "environment" : "Produkcja",
-              "id" : "121",
+              "id" : "122",
               "instances" : "1",
               "name" : "StatefulSet PostgreSQL",
               "properties" : {
@@ -411,7 +436,7 @@
               "containerInstances" : [ {
                 "containerId" : "24",
                 "environment" : "Produkcja",
-                "id" : "125",
+                "id" : "126",
                 "instanceId" : 1,
                 "properties" : {
                   "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ns.plikiSts.plikiI"
@@ -420,7 +445,7 @@
               } ],
               "description" : "Trwały wolumen.",
               "environment" : "Produkcja",
-              "id" : "124",
+              "id" : "125",
               "instances" : "1",
               "name" : "StatefulSet MinIO",
               "properties" : {
@@ -431,7 +456,7 @@
             } ],
             "description" : "Usługi Plomby. NetworkPolicy: do bazy, kolejki i magazynu plików mają dostęp tylko usługi Plomby.",
             "environment" : "Produkcja",
-            "id" : "103",
+            "id" : "104",
             "instances" : "1",
             "name" : "Namespace plomba",
             "properties" : {
@@ -442,27 +467,27 @@
           } ],
           "description" : "Jednowęzłowy klaster.",
           "environment" : "Produkcja",
-          "id" : "100",
+          "id" : "101",
           "infrastructureNodes" : [ {
             "description" : "Przyjmuje wdrożenia od Jenkinsa: konto jenkins-deployer (RBAC) może tylko podmieniać obrazy w namespace plomba. Pobiera obrazy z Nexusa (login w registries.yaml).",
             "environment" : "Produkcja",
-            "id" : "101",
+            "id" : "102",
             "name" : "API Kubernetesa",
             "properties" : {
               "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.k8sApi"
             },
             "relationships" : [ {
-              "description" : "Pobiera obrazy kontenerów",
-              "destinationId" : "97",
-              "id" : "152",
-              "sourceId" : "101",
+              "description" : "Pobiera obrazy kontenerów (konto k3s-pull, tylko odczyt)",
+              "destinationId" : "98",
+              "id" : "155",
+              "sourceId" : "102",
               "tags" : "Relationship",
               "technology" : "HTTPS"
             }, {
               "description" : "Podmienia kopie po kolei (rolling update)",
-              "destinationId" : "107",
-              "id" : "153",
-              "sourceId" : "101",
+              "destinationId" : "108",
+              "id" : "156",
+              "sourceId" : "102",
               "tags" : "Relationship",
               "technology" : "Kubernetes"
             } ],
@@ -471,30 +496,30 @@
           }, {
             "description" : "Jedyny punkt wejścia: HTTPS (cert-manager, Let's Encrypt), routing domen, limit rozmiaru plików.",
             "environment" : "Produkcja",
-            "id" : "102",
+            "id" : "103",
             "name" : "Ingress",
             "properties" : {
               "structurizr.dsl.identifier" : "produkcja.ovh.vps.k3s.ingress"
             },
             "relationships" : [ {
               "description" : "Przekazuje pobieranie panelu",
-              "destinationId" : "105",
-              "id" : "147",
-              "sourceId" : "102",
+              "destinationId" : "106",
+              "id" : "148",
+              "sourceId" : "103",
               "tags" : "Relationship",
               "technology" : "HTTP"
             }, {
               "description" : "Przekazuje zapytania API (rozkłada na kopie)",
-              "destinationId" : "107",
-              "id" : "148",
-              "sourceId" : "102",
+              "destinationId" : "108",
+              "id" : "149",
+              "sourceId" : "103",
               "tags" : "Relationship",
               "technology" : "HTTP"
             }, {
               "description" : "Przekazuje wysyłanie i pobieranie zdjęć",
-              "destinationId" : "111",
-              "id" : "149",
-              "sourceId" : "102",
+              "destinationId" : "112",
+              "id" : "150",
+              "sourceId" : "103",
               "tags" : "Relationship",
               "technology" : "HTTP"
             } ],
@@ -511,7 +536,7 @@
         } ],
         "description" : "4 vCPU, 8 GB RAM. Firewall ufw i fail2ban: otwarte 22, 80, 443 oraz 6443 tylko dla adresu maszyny CI.",
         "environment" : "Produkcja",
-        "id" : "99",
+        "id" : "100",
         "instances" : "1",
         "name" : "Serwer VPS",
         "properties" : {
@@ -522,7 +547,7 @@
       } ],
       "description" : "Dostawca serwera.",
       "environment" : "Produkcja",
-      "id" : "98",
+      "id" : "99",
       "instances" : "1",
       "name" : "OVHcloud",
       "properties" : {
@@ -533,7 +558,7 @@
     }, {
       "description" : "Systemy innych dostawców.",
       "environment" : "Produkcja",
-      "id" : "128",
+      "id" : "129",
       "instances" : "1",
       "name" : "Usługi zewnętrzne",
       "properties" : {
@@ -541,7 +566,7 @@
       },
       "softwareSystemInstances" : [ {
         "environment" : "Produkcja",
-        "id" : "129",
+        "id" : "130",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.idpI"
@@ -550,7 +575,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "133",
+        "id" : "134",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.mapyI"
@@ -559,7 +584,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "137",
+        "id" : "138",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.rejestrI"
@@ -568,7 +593,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "139",
+        "id" : "140",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.emailI"
@@ -577,7 +602,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "141",
+        "id" : "142",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.dostawcaAiI"
@@ -586,7 +611,7 @@
         "tags" : "Software System Instance"
       }, {
         "environment" : "Produkcja",
-        "id" : "143",
+        "id" : "144",
         "instanceId" : 1,
         "properties" : {
           "structurizr.dsl.identifier" : "produkcja.zewnetrzne.w19115I"
@@ -1201,12 +1226,80 @@
       "description" : "Zbiera zgłoszenia i projekty, prowadzi wieloetapowy workflow z rolami, przechowuje rejestr operacji i decyzji.",
       "documentation" : {
         "decisions" : [ {
-          "content" : "# 1. Role w systemie\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\n\n## Decision\n\n## Consequences\n",
+          "content" : "# 1. Role w systemie\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nPlomba łączy osoby, które zgłaszają uszczerbki i głosują, osoby proponujące projekty artystyczne oraz osoby podejmujące decyzje: techniczne (dotyczące aplikacji) i prawne (zgody na działania w przestrzeni miejskiej).\n\nW zgłoszeniu projektu zakładaliśmy osobną, weryfikowaną rolę artysty (np. studenci ASP, weryfikacja legitymacją lub portfolio). Taka rola zamyka jednak możliwość proponowania projektów przed większością mieszkańców i wymaga osobnego procesu weryfikacji.\n\nTrzeba też rozstrzygnąć, kto zarządza aplikacją, a kto ma uprawnienia prawne do wydawania zgód na realizację w danym miejscu.\n\nRozważane opcje:\n1. Osobna, weryfikowana rola artysty.\n2. Każdy mieszkaniec może proponować projekty.\n3. Jedna rola „zarządzająca” łącząca administrację aplikacją i zgody prawne.\n4. Osobne role: administrator (aplikacja) i zarządca przestrzeni (zgody).\n\n## Decision\n\nSystem ma trzy role:\n\n- **Mieszkaniec** – zgłasza miejsca ze zdjęciem i lokalizacją, głosuje, proponuje projekty artystyczne, dokumentuje realizację, śledzi status. Nie ma osobnej roli artysty: każdy mieszkaniec może zaproponować projekt.\n- **Administrator** – zarządza aplikacją: weryfikuje zgłoszenia, które przekroczyły próg głosów, koryguje treści, zarządza użytkownikami. Nie wydaje decyzji prawnych.\n- **Zarządca przestrzeni** – ma uprawnienia prawne: wydaje zgody na realizację projektów i określa dozwolone działania w lokalizacjach. Nie zarządza aplikacją.\n\nWybraliśmy opcje 2 i 4: nie ograniczamy udziału społeczności, a odpowiedzialność techniczną oddzielamy od prawnej.\n\n## Consequences\n\n- Większy udział społeczności: projekt może zaproponować każdy, nie tylko zweryfikowani artyści.\n- Prostszy model kont i brak procesu weryfikacji artystów.\n- Brak gwarancji kompetencji autora projektu. Równoważą to: głosowanie mieszkańców, weryfikacja administratora i zgoda zarządcy przestrzeni przed realizacją.\n- Jasny podział odpowiedzialności: zarządca nie potrzebuje uprawnień administracyjnych w aplikacji, a administrator nie podejmuje decyzji prawnych.\n- Wyróżnianie artystów można dodać później bez zmiany ról, np. jako odznakę lub portfolio w profilu.\n",
           "date" : "2026-12-17T00:00:00Z",
           "format" : "Markdown",
           "id" : "1",
           "status" : "Accepted",
           "title" : "Role w systemie"
+        }, {
+          "content" : "# 10. Rejestr Dockera w Nexusie wystawiony przez Caddy z HTTPS\n\nDate: 2026-12-18\n\n## Status\n\nAccepted\n\nUzupełnia [7. Obrazy Dockera w Nexusie, oznaczone SHA commita](#7) i [8. Wdrożenie z Jenkinsa przez kubectl z ograniczonym kontem (RBAC)](#8).\n\n## Context\n\nADR 7 zakłada, że k3s na serwerze OVH pobiera obrazy z repozytorium Dockera w Nexusie przez HTTPS. Nexus na maszynie CI w Azure nasłuchuje tylko lokalnie (`127.0.0.1:8081`) i nie ma certyfikatu. Maszyna CI ma nazwę DNS `plomba-dev.austriaeast.cloudapp.azure.com`, ale nie ma reverse proxy.\n\nDo zbudowania obrazu Jenkins (kontener) potrzebuje dostępu do Dockera.\n\nRozważane opcje dla HTTPS:\n1. **Caddy** jako reverse proxy w Docker Compose obok Nexusa - sam zdobywa i odnawia certyfikat Let's Encrypt.\n2. Rejestr obrazów w k3s na serwerze OVH za istniejącym Traefikiem – bez nowego elementu, ale zmienia decyzję z ADR 7.\n\nRozważane opcje budowania obrazu w Jenkinsie:\n1. Socket Dockera maszyny CI podpięty do kontenera Jenkinsa.\n## Decision\n\n- **Caddy** w osobnym Compose (`caddy/`), w sieci `plomba-ci`, wystawia **tylko** repozytorium `docker-hosted` z Nexusa (port 8083) pod adresem `plomba-dev.austriaeast.cloudapp.azure.com`.\n- Zapora Azure: port **443** tylko dla serwera OVH i samej maszyny CI (Jenkins wysyła obrazy pod publiczny adres), port **80** dla wszystkich – tylko weryfikacja Let's Encrypt i przekierowanie na HTTPS. Panele Jenkinsa i Nexusa nadal tylko przez tunel SSH.\n- Konta w Nexusie: `jenkins` z rolą `docker-push` (wysyłanie obrazów), `k3s-pull` z rolą `docker-pull` (tylko odczyt, login w `registries.yaml` na serwerze OVH). Repozytorium bez dostępu anonimowego, z wyłączonym nadpisywaniem tagów.\n- Jenkins buduje obrazy przez **socket Dockera maszyny CI** i ma w obrazie `docker` CLI oraz `kubectl` w wersji klastra.\n\n## Consequences\n\n- Nowy element w widoku wdrożenia C4 (Caddy) i reguły zapory w Azure do utrzymania.\n- Dostęp do socketu Dockera daje Jenkinsowi w praktyce uprawnienia roota na maszynie CI. Akceptujemy to, bo maszyna służy wyłącznie do CI, a buildy uruchamiane są tylko dla zrecenzowanego kodu z `main`.\n- Nowe wdrożenie wymaga włączonej maszyny CI. Działająca produkcja jej nie potrzebuje: jednowęzłowy k3s trzyma pobrane obrazy lokalnie (`imagePullPolicy: IfNotPresent`).\n- Gdy maszyna CI przeniesie się na inny serwer (np. VPS), zmienia się tylko adres rejestru (`REGISTRY_HOST`, `registries.yaml`, obraz w `k8s/20-api.yaml`).\n",
+          "date" : "2026-12-18T00:00:00Z",
+          "format" : "Markdown",
+          "id" : "10",
+          "links" : [ {
+            "description" : "Uzupełnia [7. Obrazy Dockera w Nexusie, oznaczone SHA commita](0007-rejestr-obrazow-nexus.md) i",
+            "id" : "8"
+          } ],
+          "status" : "Accepted",
+          "title" : "Rejestr Dockera w Nexusie wystawiony przez Caddy z HTTPS"
+        }, {
+          "content" : "# 2. Powiadomienia e-mail i w aplikacji zamiast push\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nMieszkańcy powinni wiedzieć o zmianie statusu swoich zgłoszeń i projektów (próg głosów, weryfikacja, zgoda zarządcy, realizacja).\n\nAplikacja mobilna powstaje w React Native z Expo. Powiadomienia push dostarczają wyłącznie usługi systemowe (APNs na iOS, FCM na Androidzie). Wymaga to:\n- własnego builda aplikacji \n- na iOS klucza do powiadomień od Apple, czyli płatnego konta w Apple Developer Program.\n\nPrawie cały zespół testuje aplikację na iPhone'ach, więc bez płatnego konta nie pokażemy push na demo.\n\nRozważane opcje:\n1. Powiadomienia push przez Expo Push Service.\n2. Tylko e-mail.\n3. E-mail oraz powiadomienia w aplikacji.\n\n## Decision\n\nW pierwszej wersji:\n- **e-mail o zmianie statusu** (komponent „Powiadomienia e-mail” w API),\n- **powiadomienia w aplikacji**: lista zmian i oznaczenie przy zakładce „Moje”, pobierane z API przy otwarciu aplikacji.\n\nPowiadomienia push odkładamy na później.\n\n## Consequences\n\n- Brak kosztów i działa w Expo Go, więc da się to pokazać na demo.\n- Użytkownik nie dostaje powiadomienia na ekran blokady – dowiaduje się o zmianie z maila albo po otwarciu aplikacji.\n- Push można dodać później bez zmiany architektury: nowy komponent w API, Expo Push Service jako system zewnętrzny i zapisywanie tokenów urządzeń przy koncie użytkownika.\n",
+          "date" : "2026-12-17T00:00:00Z",
+          "format" : "Markdown",
+          "id" : "2",
+          "status" : "Accepted",
+          "title" : "Powiadomienia e-mail i w aplikacji zamiast push"
+        }, {
+          "content" : "# 3. Środowisko CI na maszynie wirtualnej w Azure\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nZespół potrzebuje wspólnego środowiska ciągłej integracji: Jenkinsa (budowanie, testy, kontrola formatowania, pokrycie kodu) i Nexusa (biblioteki i wersje aplikacji). Konfiguracja obu narzędzi jest w repozytorium: pliki Docker Compose, Jenkins Configuration as Code (JCasC), hasła poza repozytorium w pliku `.env`.\n\nUruchamianie Jenkinsa i Nexusa na laptopach członków zespołu nie daje wspólnej historii buildów ani wspólnego repozytorium artefaktów.\n\n## Decision\n\nJenkins i Nexus działają na maszynie wirtualnej w Azure, uruchamiane z plików w repozytorium (`docker compose up`).\n\n- Porty Jenkinsa i Nexusa są przypięte do `127.0.0.1`, a zespół łączy się przez tunel SSH (każda osoba ma własny klucz).\n- Maszyna jest włączana na czas pracy zespołu i wyłączana poza nim, żeby oszczędzać kredyty Azure.\n\n## Consequences\n\n- Jedno wspólne środowisko CI dla całego zespołu, a dzięki konfiguracji w repozytorium można je odtworzyć na innej maszynie kilkoma poleceniami.\n- Panele Jenkinsa i Nexusa nie są wystawione do internetu.\n- Maszynę trzeba ręcznie włączać i wyłączać, a zużycie kredytów trzeba pilnować.\n- Gdy maszyna jest wyłączona, nie ma buildów ani wdrożeń. Jenkins sprawdza repozytorium okresowo (Poll SCM), więc po włączeniu nadrabia zaległe zmiany. Webhooki z GitHuba nie działają, bo Jenkins nie jest dostępny z internetu.\n- Aplikacja produkcyjna nie działa na tej maszynie, więc jej wyłączenie nie wpływa na użytkowników (zob. ADR dotyczące wdrożenia).\n",
+          "date" : "2026-12-17T00:00:00Z",
+          "format" : "Markdown",
+          "id" : "3",
+          "status" : "Accepted",
+          "title" : "Środowisko CI na maszynie wirtualnej w Azure"
+        }, {
+          "content" : "# 4. Aplikacja mobilna w React Native z Expo\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nW zgłoszeniu projektu zakładaliśmy frontend jako aplikację webową w React. Podstawowa funkcja dla mieszkańca to jednak zgłoszenie ze zdjęciem zrobionym na miejscu i z lokalizacją. Aplikacja musi więc wygodnie korzystać z aparatu, galerii i GPS telefonu.\n\nZespół zna React i TypeScript, a wszyscy testują na iPhone'ach.\n\nRozważane opcje:\n1. Aplikacja webowa / PWA w React – jedna aplikacja dla wszystkich, ale ograniczony i niespójny dostęp do aparatu i funkcji telefonu w przeglądarce, zwłaszcza na iOS.\n2. Natywne aplikacje (Swift i Kotlin) – pełny dostęp do telefonu, ale dwa osobne kody i nowe języki dla zespołu.\n3. React Native z Expo – jeden kod w TypeScript na iOS i Androida, gotowe moduły do aparatu, galerii i lokalizacji.\n\n## Decision\n\nAplikacja dla mieszkańców powstaje w **React Native z Expo** (TypeScript). Jest to jedyny kanał mieszkańca: zgłoszenia, głosowanie, projekty, status.\n\nPanel administratora i zarządcy przestrzeni zostaje **aplikacją webową w React**, bo te role pracują głównie przy komputerze.\n\n## Consequences\n\n- Wykorzystujemy znajomość React i TypeScript, a jeden kod działa na iOS i Androidzie.\n- Aparat, galeria i lokalizacja przez moduły Expo; teksty zgód systemowych (aparat, zdjęcia, lokalizacja) trzeba zdefiniować w konfiguracji aplikacji.\n- Szybkie demo na telefonach przez Expo Go, bez publikacji w sklepach.\n- Moduły natywne spoza Expo (np. natywne logowanie Google) i powiadomienia push wymagają własnego builda; na iPhone'ach – Maca albo płatnego konta Apple (zob. ADR 2).\n- Dwa frontendy (mobilny i webowy) do utrzymania, oba korzystające z tego samego API.\n- Zmiana względem zgłoszenia projektu (frontend tylko webowy).\n",
+          "date" : "2026-12-17T00:00:00Z",
+          "format" : "Markdown",
+          "id" : "4",
+          "status" : "Accepted",
+          "title" : "Aplikacja mobilna w React Native z Expo"
+        }, {
+          "content" : "# 5. Migracje bazy danych: Flyway\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nSchemat bazy PostgreSQL (z rozszerzeniem PostGIS) będzie się zmieniał wraz z rozwojem aplikacji. Każda zmiana musi trafić do wszystkich środowisk: lokalnych, testowych i produkcyjnego.\n\nZ poprzednich projektów wiemy, że ręczne wgrywanie zmian na serwer jest zawodne: łatwo o pominięcie zmiany, a aplikacja nie startuje albo zwraca błędy, bo schemat nie pasuje do kodu.\n\nAPI będzie działać w dwóch kopiach (zob. ADR 6), więc migracja nie może wykonać się dwa razy.\n\nRozważane opcje:\n1. Hibernate `ddl-auto=update` – automatyczne zmiany schematu na podstawie encji; bez kontroli i historii, ryzykowne na produkcji.\n2. Ręczne skrypty SQL wgrywane na serwer.\n3. Liquibase – migracje w XML/YAML/SQL, niezależność od bazy, automatyczne cofanie zmian.\n4. Flyway – migracje jako wersjonowane pliki SQL.\n\n## Decision\n\nUżywamy **Flyway**:\n- migracje to pliki SQL w repozytorium API (`src/main/resources/db/migration`, np. `V1__init.sql`, `V2__glosy.sql`); pierwsza migracja włącza PostGIS (`CREATE EXTENSION IF NOT EXISTS postgis`),\n- migracje wykonują się automatycznie przy starcie API (integracja ze Spring Boot),\n- Hibernate tylko sprawdza zgodność schematu (`spring.jpa.hibernate.ddl-auto=validate`).\n\nLiquibase odrzuciliśmy, bo jego główne zalety (niezależność od bazy, rozbudowane formaty) nie mają znaczenia przy jednej bazie PostgreSQL, a zwykły SQL jest dla zespołu najczytelniejszy.\n\n## Consequences\n\n- Schemat zawsze odpowiada wersji kodu, bez ręcznych kroków przy wdrożeniu.\n- Zmiany w bazie są przeglądane w pull requestach razem z kodem, a historia migracji jest zapisana w bazie (tabela `flyway_schema_history`).\n- Przy dwóch kopiach API Flyway blokuje bazę na czas migracji, więc druga kopia czeka i nie powtarza zmian.\n- Wykonanej migracji nie wolno edytować – każda poprawka to nowa migracja; cofnięcie zmiany też wymaga nowej migracji.\n- W przyszłości migracje można uruchamiać jako osobny Kubernetes Job przed wdrożeniem nowej wersji API.\n",
+          "date" : "2026-12-17T00:00:00Z",
+          "format" : "Markdown",
+          "id" : "5",
+          "status" : "Accepted",
+          "title" : "Migracje bazy danych: Flyway"
+        }, {
+          "content" : "# 6. Produkcja w Kubernetesie (k3s) na własnym serwerze VPS\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nAplikacja potrzebuje środowiska produkcyjnego dostępnego cały czas. Maszyna CI w Azure jest wyłączana poza pracą zespołu (zob. ADR 3), więc produkcja nie może na niej działać.\n\nWymagania wobec produkcji:\n- aktualizacja API bez przerwy w działaniu,\n- automatyczny restart usług po awarii,\n- oddzielenie produkcji od narzędzi CI (bezpieczeństwo i zasoby),\n- niski koszt.\n\nRozważane opcje:\n1. Docker Compose na serwerze VPS (z wdrożeniem przez SSH albo okresowe `docker compose pull`) – proste i lekkie, ale restart kontenera oznacza krótką przerwę i brak automatycznego cofnięcia nieudanej wersji.\n2. Pełny klaster Kubernetes na kilku serwerach – wysoka dostępność, ale wysoki koszt i złożoność.\n3. Jednowęzłowy klaster k3s (lekka dystrybucja Kubernetesa) na serwerze VPS.\n\n## Decision\n\nProdukcja działa w **jednowęzłowym klastrze k3s** na serwerze VPS w OVH (4 vCPU, 8 GB RAM), osobno od CI:\n- **Ingress Traefik** (wbudowany w k3s) z cert-managerem jest jedynym punktem wejścia z internetu: HTTPS (Let's Encrypt), routing domen, limit rozmiaru plików,\n- usługi Plomby w namespace `plomba`; **NetworkPolicy** dopuszcza ruch do bazy, kolejki i magazynu plików tylko z usług Plomby,\n- **API jako Deployment w dwóch kopiach** z aktualizacją po kolei (rolling update); Serwis zdjęć, Serwis AI i serwer plików panelu jako Deploymenty,\n- PostgreSQL, RabbitMQ i MinIO jako **StatefulSety z trwałymi wolumenami**,\n- firewall serwera (ufw, fail2ban): otwarte porty 22, 80, 443 oraz 6443 tylko dla adresu maszyny CI.\n\n## Consequences\n\n- Wdrożenie nowej wersji API bez przerwy w działaniu, automatyczny restart po awarii, a nowa wersja, która nie przejdzie testu gotowości, nie zastąpi starej.\n- Produkcja jest oddzielona od CI: włamanie do Jenkinsa ani ciężki build nie wpływają bezpośrednio na aplikację.\n- Wykorzystujemy Kubernetesa poznanego na przedmiocie, a ścieżka rozwoju jest prosta: kolejne serwery dołączają do klastra jako węzły.\n- Jeden węzeł to jeden punkt awarii: dwie kopie API chronią przed awarią aplikacji, ale nie przed awarią serwera.\n- k3s zużywa część pamięci serwera, więc każda usługa musi mieć ustawione limity zasobów (`resources.requests` i `limits`).\n- Większa złożoność niż Docker Compose: manifesty Kubernetes, Ingress, NetworkPolicy, trwałe wolumeny.\n- Dane w trwałych wolumenach wymagają kopii zapasowych poza serwerem.\n",
+          "date" : "2026-12-17T00:00:00Z",
+          "format" : "Markdown",
+          "id" : "6",
+          "status" : "Accepted",
+          "title" : "Produkcja w Kubernetesie (k3s) na własnym serwerze VPS"
+        }, {
+          "content" : "# 7. Obrazy Dockera w Nexusie, oznaczone SHA commita\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\nUzupełniony przez [10. Rejestr Dockera w Nexusie wystawiony przez Caddy z HTTPS](#10)\n\n## Context\n\nKubernetes uruchamia obrazy Dockera, które pobiera z rejestru ([Kubernetes – Images](https://kubernetes.io/docs/concepts/containers/images/)). Obrazy API, Serwisu zdjęć i Serwisu AI trzeba gdzieś budować i przechowywać.\n\nNexus na maszynie CI już przechowuje biblioteki i wersje `.jar`. Maszyna CI bywa wyłączona, a Nexus jest teraz dostępny tylko przez tunel SSH.\n\nRozważane opcje:\n1. Repozytorium Dockera w Nexusie (hosted) – wszystkie artefakty w jednym miejscu.\n2. GitHub Container Registry – zawsze dostępny, bez wystawiania maszyny CI, ale artefakty w dwóch miejscach.\n3. Budowanie obrazu na serwerze produkcyjnym z `.jar` pobranego z Nexusa – odrzucone: łamie zasadę „zbuduj raz, wdrażaj wszędzie” ([The Twelve-Factor App – Build, release, run](https://12factor.net/build-release-run)), wymaga narzędzi do budowania na produkcji i nie obejmuje Serwisu AI w Pythonie.\n\n## Decision\n\n- Jenkins buduje obraz **raz**, w CI, i wysyła go do **repozytorium Dockera w Nexusie** ([Sonatype – Hosted Repository for Docker](https://help.sonatype.com/en/hosted-repository-for-docker.html)).\n- Obraz ma tag z **SHA commita** (np. `api:3f9c2ab`); na produkcję wdrażamy zawsze konkretny tag, nigdy `latest`.\n- Repozytorium Dockera w Nexusie jest dostępne przez **HTTPS** i tylko z adresu serwera produkcyjnego; maszyna CI ma statyczny publiczny adres IP.\n- k3s pobiera obrazy z Nexusa z loginem zapisanym w `registries.yaml` ([K3s – Private Registry Configuration](https://docs.k3s.io/installation/private-registry)).\n\n## Consequences\n\n- Wszystkie artefakty (biblioteki, `.jar`, obrazy) w jednym miejscu, z jednymi uprawnieniami i historią wersji.\n- Wiadomo dokładnie, która wersja działa na produkcji, a powrót do poprzedniej to wdrożenie starszego tagu.\n- Przy tagu innym niż `latest` Kubernetes domyślnie używa obrazu zapisanego na serwerze (`IfNotPresent`), więc restart kontenera nie wymaga dostępu do Nexusa – produkcja działa przy wyłączonej maszynie CI. Dokumentacja Kubernetesa zaleca też unikanie `latest` na produkcji.\n- Trzeba wystawić repozytorium Dockera z Nexusa przez HTTPS, ograniczyć do niego dostęp i opłacić statyczny adres IP w Azure.\n- Wdrożenie nowego obrazu wymaga włączonej maszyny CI – akceptowalne, bo wdrożenia i tak wykonuje pipeline na tej maszynie.\n",
+          "date" : "2026-12-17T00:00:00Z",
+          "format" : "Markdown",
+          "id" : "7",
+          "links" : [ {
+            "description" : "Uzupełniony przez",
+            "id" : "10"
+          } ],
+          "status" : "Accepted",
+          "title" : "Obrazy Dockera w Nexusie, oznaczone SHA commita"
+        }, {
+          "content" : "# 8. Wdrożenie z Jenkinsa przez kubectl z ograniczonym kontem (RBAC)\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\nUzupełniony przez [10. Rejestr Dockera w Nexusie wystawiony przez Caddy z HTTPS](#10)\n\n## Context\n\nPo zbudowaniu i przetestowaniu nowej wersji pipeline ma ją wdrożyć na klaster k3s na serwerze produkcyjnym (zob. ADR 6). Jenkins działa na innej maszynie (Azure).\n\nPipeline powinien sam wdrażać nową wersję i pokazywać, czy wdrożenie się udało, a jednocześnie włamanie do Jenkinsa nie może dawać pełnej kontroli nad serwerem produkcyjnym.\n\nRozważane opcje:\n1. SSH na serwer na ograniczonego użytkownika `deploy`.\n2. Dostęp Jenkinsa do gniazda Dockera albo konto administratora klastra – w praktyce pełne uprawnienia do serwera ([OWASP – Docker Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)).\n3. `kubectl` z ograniczonym kontem w Kubernetesie (ServiceAccount z RBAC).\n4. GitOps (np. Argo CD) – klaster sam pobiera nowe wersje z repozytorium, Jenkins nie ma dostępu do klastra.\n\n## Decision\n\nPipeline wdraża nową wersję sam (**push**), przez **kubectl z ograniczonym kontem**:\n- ServiceAccount `jenkins-deployer` z rolą (RBAC) ograniczoną do namespace `plomba` i podmiany obrazów w Deploymentach ([Kubernetes – Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)),\n- dane dostępowe w Jenkins Credentials, nie w repozytorium,\n- wdrożenie: `kubectl set image` na obraz z tagiem SHA (zob. ADR 7), a następnie `kubectl rollout status`, żeby pipeline zakończył się błędem, jeśli nowa wersja nie wstanie,\n- port API Kubernetesa (6443) otwarty w firewallu tylko dla adresu maszyny CI.\n\n## Consequences\n\n- Wynik wdrożenia widać bezpośrednio w Jenkinsie, razem z buildem i testami.\n- Zasada najmniejszych uprawnień: konto Jenkinsa nie może tworzyć ani usuwać zasobów, czytać sekretów ani działać poza namespace `plomba`.\n- Port 6443 jest wystawiony do internetu (ograniczony do jednego adresu), a reguła firewalla zależy od statycznego adresu IP maszyny CI.\n- Wdrożenia działają tylko przy włączonej maszynie CI.\n- Przejście na GitOps jest możliwe później, jeśli zrezygnujemy z dostępu pipeline'u do klastra.\n",
+          "date" : "2026-12-17T00:00:00Z",
+          "format" : "Markdown",
+          "id" : "8",
+          "links" : [ {
+            "description" : "Uzupełniony przez",
+            "id" : "10"
+          } ],
+          "status" : "Accepted",
+          "title" : "Wdrożenie z Jenkinsa przez kubectl z ograniczonym kontem (RBAC)"
         } ]
       },
       "id" : "4",
@@ -1810,7 +1903,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "110",
+        "id" : "108",
         "x" : 0,
         "y" : 0
       }, {
@@ -1818,7 +1911,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "114",
+        "id" : "112",
         "x" : 0,
         "y" : 0
       }, {
@@ -1834,7 +1927,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "121",
+        "id" : "118",
         "x" : 0,
         "y" : 0
       }, {
@@ -1842,7 +1935,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "124",
+        "id" : "123",
         "x" : 0,
         "y" : 0
       }, {
@@ -1850,7 +1943,11 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "128",
+        "id" : "126",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "129",
         "x" : 0,
         "y" : 0
       } ],
@@ -1859,19 +1956,17 @@
       "name" : "Deployment View: Plomba - Produkcja",
       "order" : 4,
       "relationships" : [ {
-        "id" : "118"
-      }, {
         "id" : "119"
       }, {
         "id" : "120"
       }, {
-        "id" : "123"
+        "id" : "121"
       }, {
-        "id" : "126"
+        "id" : "124"
       }, {
         "id" : "127"
       }, {
-        "id" : "145"
+        "id" : "128"
       }, {
         "id" : "146"
       }, {
@@ -1888,6 +1983,12 @@
         "id" : "152"
       }, {
         "id" : "153"
+      }, {
+        "id" : "154"
+      }, {
+        "id" : "155"
+      }, {
+        "id" : "156"
       } ],
       "softwareSystemId" : "4"
     } ],

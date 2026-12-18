@@ -32,7 +32,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: plomba-api:TAG
+          image: plomba-dev.austriaeast.cloudapp.azure.com/plomba-api:TAG
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

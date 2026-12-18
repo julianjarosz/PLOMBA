@@ -1,0 +1,5 @@
+{$REGISTRY_HOST} {
+	@obcy not remote_ip 139.99.100.8 74.148.48.166 private_ranges
+	respond @obcy 403
+	reverse_proxy nexus:8083
+}
