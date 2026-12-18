@@ -1,0 +1,2493 @@
+{
+  "configuration": {
+    "scope": "SoftwareSystem"
+  },
+  "description": "Zgłaszanie i artystyczne łatanie drobnych uszczerbków w przestrzeni miejskiej Warszawy",
+  "documentation": {},
+  "id": 1,
+  "lastModifiedDate": "2026-12-18T17:39:22Z",
+  "model": {
+    "deploymentNodes": [
+      {
+        "containerInstances": [
+          {
+            "containerId": "5",
+            "environment": "Produkcja",
+            "id": "90",
+            "instanceId": 1,
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.telefon.mobileI"
+            },
+            "relationships": [
+              {
+                "description": "Wywołuje",
+                "destinationId": "108",
+                "id": "109",
+                "linkedRelationshipId": "37",
+                "sourceId": "90",
+                "technology": "JSON/HTTPS"
+              },
+              {
+                "description": "Wysyła i pobiera zdjęcia",
+                "destinationId": "112",
+                "id": "113",
+                "linkedRelationshipId": "39",
+                "sourceId": "90",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Loguje użytkownika",
+                "destinationId": "130",
+                "id": "131",
+                "linkedRelationshipId": "41",
+                "sourceId": "90",
+                "technology": "OIDC"
+              },
+              {
+                "description": "Pobiera kafelki mapy",
+                "destinationId": "134",
+                "id": "135",
+                "linkedRelationshipId": "44",
+                "sourceId": "90",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Wysyła zapytania i zdjęcia",
+                "destinationId": "103",
+                "id": "146",
+                "sourceId": "90",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              }
+            ],
+            "tags": "Container Instance"
+          }
+        ],
+        "description": "Aplikacja instalowana na telefonie.",
+        "environment": "Produkcja",
+        "id": "89",
+        "instances": "1",
+        "name": "Telefon mieszkańca",
+        "properties": {
+          "structurizr.dsl.identifier": "produkcja.telefon"
+        },
+        "tags": "Element,Deployment Node",
+        "technology": "iOS / Android"
+      },
+      {
+        "containerInstances": [
+          {
+            "containerId": "6",
+            "environment": "Produkcja",
+            "id": "92",
+            "instanceId": 1,
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.przegladarka.webI"
+            },
+            "relationships": [
+              {
+                "description": "Wywołuje",
+                "destinationId": "108",
+                "id": "110",
+                "linkedRelationshipId": "38",
+                "sourceId": "92",
+                "technology": "JSON/HTTPS"
+              },
+              {
+                "description": "Wysyła i pobiera zdjęcia",
+                "destinationId": "112",
+                "id": "114",
+                "linkedRelationshipId": "40",
+                "sourceId": "92",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Loguje użytkownika",
+                "destinationId": "130",
+                "id": "132",
+                "linkedRelationshipId": "43",
+                "sourceId": "92",
+                "technology": "OIDC"
+              },
+              {
+                "description": "Pobiera kafelki mapy",
+                "destinationId": "134",
+                "id": "136",
+                "linkedRelationshipId": "46",
+                "sourceId": "92",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Pobiera panel, wysyła zapytania",
+                "destinationId": "103",
+                "id": "147",
+                "sourceId": "92",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              }
+            ],
+            "tags": "Container Instance"
+          }
+        ],
+        "description": "Panel w przeglądarce, pliki pobierane z serwera.",
+        "environment": "Produkcja",
+        "id": "91",
+        "instances": "1",
+        "name": "Komputer administratora lub zarządcy",
+        "properties": {
+          "structurizr.dsl.identifier": "produkcja.przegladarka"
+        },
+        "tags": "Element,Deployment Node",
+        "technology": "Przeglądarka internetowa"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "description": "Jenkins, Nexus i Caddy uruchamiane przez Docker Compose (konfiguracja w repo, JCasC).",
+                "environment": "Produkcja",
+                "id": "95",
+                "infrastructureNodes": [
+                  {
+                    "description": "CI: buduje, testuje, tworzy obrazy Dockera (przez socket Dockera maszyny) i wdraża nowe wersje. Pobiera kod z GitHuba.",
+                    "environment": "Produkcja",
+                    "id": "96",
+                    "name": "Jenkins",
+                    "properties": {
+                      "structurizr.dsl.identifier": "produkcja.azure.vmCi.dockerCi.jenkins"
+                    },
+                    "relationships": [
+                      {
+                        "description": "Pobiera biblioteki, publikuje wersje .jar",
+                        "destinationId": "97",
+                        "id": "151",
+                        "sourceId": "96",
+                        "tags": "Relationship",
+                        "technology": "HTTP"
+                      },
+                      {
+                        "description": "Wysyła obrazy API (tag: SHA commita)",
+                        "destinationId": "98",
+                        "id": "152",
+                        "sourceId": "96",
+                        "tags": "Relationship",
+                        "technology": "HTTPS"
+                      },
+                      {
+                        "description": "Wdraża obraz o tagu SHA (kubectl set image), konto z RBAC",
+                        "destinationId": "102",
+                        "id": "154",
+                        "sourceId": "96",
+                        "tags": "Relationship,Wdrozenie",
+                        "technology": "HTTPS, port 6443"
+                      }
+                    ],
+                    "tags": "Element,Infrastructure Node",
+                    "technology": "Jenkins LTS"
+                  },
+                  {
+                    "description": "Repozytorium artefaktów: biblioteki i wersje .jar (Maven) oraz obrazy Dockera oznaczone SHA commita (repozytorium docker-hosted).",
+                    "environment": "Produkcja",
+                    "id": "97",
+                    "name": "Nexus",
+                    "properties": {
+                      "structurizr.dsl.identifier": "produkcja.azure.vmCi.dockerCi.nexus"
+                    },
+                    "tags": "Element,Infrastructure Node",
+                    "technology": "Sonatype Nexus"
+                  },
+                  {
+                    "description": "Wystawia tylko repozytorium Dockera z Nexusa przez HTTPS (certyfikat Let's Encrypt odnawiany automatycznie).",
+                    "environment": "Produkcja",
+                    "id": "98",
+                    "name": "Reverse proxy rejestru",
+                    "properties": {
+                      "structurizr.dsl.identifier": "produkcja.azure.vmCi.dockerCi.caddy"
+                    },
+                    "relationships": [
+                      {
+                        "description": "Przekazuje żądania rejestru Dockera",
+                        "destinationId": "97",
+                        "id": "153",
+                        "sourceId": "98",
+                        "tags": "Relationship",
+                        "technology": "HTTP, port 8083"
+                      }
+                    ],
+                    "tags": "Element,Infrastructure Node,Proxy",
+                    "technology": "Caddy"
+                  }
+                ],
+                "instances": "1",
+                "name": "Docker",
+                "properties": {
+                  "structurizr.dsl.identifier": "produkcja.azure.vmCi.dockerCi"
+                },
+                "tags": "Element,Deployment Node",
+                "technology": "Docker Compose"
+              }
+            ],
+            "description": "Włączana na czas pracy zespołu. Gdy jest wyłączona, produkcja działa dalej na pobranych obrazach. Statyczny publiczny adres IP. Adres plomba-dev.austriaeast.cloudapp.azure.com. Port 443 (rejestr Dockera) otwarty tylko dla serwera produkcyjnego, port 80 tylko dla Let's Encrypt, panele Jenkinsa i Nexusa tylko przez tunel SSH.",
+            "environment": "Produkcja",
+            "id": "94",
+            "instances": "1",
+            "name": "Maszyna wirtualna CI",
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.azure.vmCi"
+            },
+            "tags": "Element,Deployment Node",
+            "technology": "Ubuntu LTS"
+          }
+        ],
+        "description": "Dostawca chmury.",
+        "environment": "Produkcja",
+        "id": "93",
+        "instances": "1",
+        "name": "Microsoft Azure",
+        "properties": {
+          "structurizr.dsl.identifier": "produkcja.azure"
+        },
+        "tags": "Element,Deployment Node,Dostawca",
+        "technology": "Chmura"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "environment": "Produkcja",
+                        "id": "105",
+                        "infrastructureNodes": [
+                          {
+                            "description": "Pliki aplikacji webowej (HTML, JS).",
+                            "environment": "Produkcja",
+                            "id": "106",
+                            "name": "Serwer plików panelu",
+                            "properties": {
+                              "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.panelDep.panel"
+                            },
+                            "tags": "Element,Infrastructure Node",
+                            "technology": "nginx"
+                          }
+                        ],
+                        "instances": "1",
+                        "name": "Deployment panelu",
+                        "properties": {
+                          "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.panelDep"
+                        },
+                        "tags": "Element,Deployment Node",
+                        "technology": "Kubernetes Deployment"
+                      },
+                      {
+                        "containerInstances": [
+                          {
+                            "containerId": "7",
+                            "environment": "Produkcja",
+                            "id": "108",
+                            "instanceId": 1,
+                            "properties": {
+                              "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.apiDep.apiI"
+                            },
+                            "relationships": [
+                              {
+                                "description": "Publikuje zadania, odbiera wyniki",
+                                "destinationId": "118",
+                                "id": "119",
+                                "linkedRelationshipId": "48",
+                                "sourceId": "108",
+                                "technology": "AMQP"
+                              },
+                              {
+                                "description": "Czyta i zapisuje",
+                                "destinationId": "123",
+                                "id": "124",
+                                "linkedRelationshipId": "47",
+                                "sourceId": "108",
+                                "technology": "JDBC"
+                              },
+                              {
+                                "description": "Weryfikuje tokeny",
+                                "destinationId": "130",
+                                "id": "133",
+                                "linkedRelationshipId": "49",
+                                "sourceId": "108",
+                                "technology": "OIDC/JWKS"
+                              },
+                              {
+                                "description": "Geokoduje adresy",
+                                "destinationId": "134",
+                                "id": "137",
+                                "linkedRelationshipId": "50",
+                                "sourceId": "108",
+                                "technology": "HTTPS"
+                              },
+                              {
+                                "description": "Sprawdza właściciela terenu",
+                                "destinationId": "138",
+                                "id": "139",
+                                "linkedRelationshipId": "51",
+                                "sourceId": "108",
+                                "technology": "HTTPS"
+                              },
+                              {
+                                "description": "Wysyła e-maile o zmianie statusu",
+                                "destinationId": "140",
+                                "id": "141",
+                                "linkedRelationshipId": "53",
+                                "sourceId": "108",
+                                "technology": "SMTP"
+                              },
+                              {
+                                "description": "Przekazuje zgłoszenia (adapter)",
+                                "destinationId": "144",
+                                "id": "145",
+                                "linkedRelationshipId": "55",
+                                "sourceId": "108",
+                                "technology": "HTTPS"
+                              }
+                            ],
+                            "tags": "Container Instance"
+                          }
+                        ],
+                        "description": "Dwie kopie: aktualizacja bez przerwy (rolling update), automatyczny restart po awarii.",
+                        "environment": "Produkcja",
+                        "id": "107",
+                        "instances": "2",
+                        "name": "Deployment API",
+                        "properties": {
+                          "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.apiDep"
+                        },
+                        "tags": "Element,Deployment Node",
+                        "technology": "Kubernetes Deployment"
+                      },
+                      {
+                        "containerInstances": [
+                          {
+                            "containerId": "21",
+                            "environment": "Produkcja",
+                            "id": "112",
+                            "instanceId": 1,
+                            "properties": {
+                              "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.zdjeciaDep.zdjeciaI"
+                            },
+                            "relationships": [
+                              {
+                                "description": "Odbiera zadania, publikuje wyniki przetwarzania",
+                                "destinationId": "118",
+                                "id": "120",
+                                "linkedRelationshipId": "83",
+                                "sourceId": "112",
+                                "technology": "AMQP"
+                              },
+                              {
+                                "description": "Zapisuje i odczytuje pliki",
+                                "destinationId": "126",
+                                "id": "127",
+                                "linkedRelationshipId": "84",
+                                "sourceId": "112",
+                                "technology": "S3 API"
+                              }
+                            ],
+                            "tags": "Container Instance"
+                          }
+                        ],
+                        "environment": "Produkcja",
+                        "id": "111",
+                        "instances": "1",
+                        "name": "Deployment Serwisu zdjęć",
+                        "properties": {
+                          "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.zdjeciaDep"
+                        },
+                        "tags": "Element,Deployment Node",
+                        "technology": "Kubernetes Deployment"
+                      },
+                      {
+                        "containerInstances": [
+                          {
+                            "containerId": "22",
+                            "environment": "Produkcja",
+                            "id": "116",
+                            "instanceId": 1,
+                            "properties": {
+                              "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.aiDep.aiI"
+                            },
+                            "relationships": [
+                              {
+                                "description": "Odbiera zadania, publikuje wyniki analizy",
+                                "destinationId": "118",
+                                "id": "121",
+                                "linkedRelationshipId": "85",
+                                "sourceId": "116",
+                                "technology": "AMQP"
+                              },
+                              {
+                                "description": "Odczytuje zdjęcia, zapisuje nakładki",
+                                "destinationId": "126",
+                                "id": "128",
+                                "linkedRelationshipId": "86",
+                                "sourceId": "116",
+                                "technology": "S3 API"
+                              },
+                              {
+                                "description": "Wysyła zapytania do modelu (opcjonalnie)",
+                                "destinationId": "142",
+                                "id": "143",
+                                "linkedRelationshipId": "87",
+                                "sourceId": "116",
+                                "technology": "HTTPS"
+                              }
+                            ],
+                            "tags": "Container Instance"
+                          }
+                        ],
+                        "environment": "Produkcja",
+                        "id": "115",
+                        "instances": "1",
+                        "name": "Deployment Serwisu AI",
+                        "properties": {
+                          "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.aiDep"
+                        },
+                        "tags": "Element,Deployment Node",
+                        "technology": "Kubernetes Deployment"
+                      },
+                      {
+                        "containerInstances": [
+                          {
+                            "containerId": "20",
+                            "environment": "Produkcja",
+                            "id": "118",
+                            "instanceId": 1,
+                            "properties": {
+                              "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.brokerSts.brokerI"
+                            },
+                            "tags": "Container Instance"
+                          }
+                        ],
+                        "description": "Trwały wolumen.",
+                        "environment": "Produkcja",
+                        "id": "117",
+                        "instances": "1",
+                        "name": "StatefulSet RabbitMQ",
+                        "properties": {
+                          "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.brokerSts"
+                        },
+                        "tags": "Element,Deployment Node",
+                        "technology": "Kubernetes StatefulSet"
+                      },
+                      {
+                        "containerInstances": [
+                          {
+                            "containerId": "23",
+                            "environment": "Produkcja",
+                            "id": "123",
+                            "instanceId": 1,
+                            "properties": {
+                              "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.dbSts.dbI"
+                            },
+                            "tags": "Container Instance"
+                          }
+                        ],
+                        "description": "Trwały wolumen. Schemat przez migracje Flyway przy starcie API.",
+                        "environment": "Produkcja",
+                        "id": "122",
+                        "instances": "1",
+                        "name": "StatefulSet PostgreSQL",
+                        "properties": {
+                          "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.dbSts"
+                        },
+                        "tags": "Element,Deployment Node",
+                        "technology": "Kubernetes StatefulSet"
+                      },
+                      {
+                        "containerInstances": [
+                          {
+                            "containerId": "24",
+                            "environment": "Produkcja",
+                            "id": "126",
+                            "instanceId": 1,
+                            "properties": {
+                              "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.plikiSts.plikiI"
+                            },
+                            "tags": "Container Instance"
+                          }
+                        ],
+                        "description": "Trwały wolumen.",
+                        "environment": "Produkcja",
+                        "id": "125",
+                        "instances": "1",
+                        "name": "StatefulSet MinIO",
+                        "properties": {
+                          "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns.plikiSts"
+                        },
+                        "tags": "Element,Deployment Node",
+                        "technology": "Kubernetes StatefulSet"
+                      }
+                    ],
+                    "description": "Usługi Plomby. NetworkPolicy: do bazy, kolejki i magazynu plików mają dostęp tylko usługi Plomby.",
+                    "environment": "Produkcja",
+                    "id": "104",
+                    "instances": "1",
+                    "name": "Namespace plomba",
+                    "properties": {
+                      "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ns"
+                    },
+                    "tags": "Element,Deployment Node",
+                    "technology": "Kubernetes namespace"
+                  }
+                ],
+                "description": "Jednowęzłowy klaster.",
+                "environment": "Produkcja",
+                "id": "101",
+                "infrastructureNodes": [
+                  {
+                    "description": "Przyjmuje wdrożenia od Jenkinsa: konto jenkins-deployer (RBAC) może tylko podmieniać obrazy w namespace plomba. Pobiera obrazy z Nexusa (login w registries.yaml).",
+                    "environment": "Produkcja",
+                    "id": "102",
+                    "name": "API Kubernetesa",
+                    "properties": {
+                      "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.k8sApi"
+                    },
+                    "relationships": [
+                      {
+                        "description": "Pobiera obrazy kontenerów (konto k3s-pull, tylko odczyt)",
+                        "destinationId": "98",
+                        "id": "155",
+                        "sourceId": "102",
+                        "tags": "Relationship",
+                        "technology": "HTTPS"
+                      },
+                      {
+                        "description": "Podmienia kopie po kolei (rolling update)",
+                        "destinationId": "108",
+                        "id": "156",
+                        "sourceId": "102",
+                        "tags": "Relationship",
+                        "technology": "Kubernetes"
+                      }
+                    ],
+                    "tags": "Element,Infrastructure Node",
+                    "technology": "k3s"
+                  },
+                  {
+                    "description": "Jedyny punkt wejścia: HTTPS (cert-manager, Let's Encrypt), routing domen, limit rozmiaru plików.",
+                    "environment": "Produkcja",
+                    "id": "103",
+                    "name": "Ingress",
+                    "properties": {
+                      "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s.ingress"
+                    },
+                    "relationships": [
+                      {
+                        "description": "Przekazuje pobieranie panelu",
+                        "destinationId": "106",
+                        "id": "148",
+                        "sourceId": "103",
+                        "tags": "Relationship",
+                        "technology": "HTTP"
+                      },
+                      {
+                        "description": "Przekazuje zapytania API (rozkłada na kopie)",
+                        "destinationId": "108",
+                        "id": "149",
+                        "sourceId": "103",
+                        "tags": "Relationship",
+                        "technology": "HTTP"
+                      },
+                      {
+                        "description": "Przekazuje wysyłanie i pobieranie zdjęć",
+                        "destinationId": "112",
+                        "id": "150",
+                        "sourceId": "103",
+                        "tags": "Relationship",
+                        "technology": "HTTP"
+                      }
+                    ],
+                    "tags": "Element,Infrastructure Node,Proxy",
+                    "technology": "Traefik"
+                  }
+                ],
+                "instances": "1",
+                "name": "Klaster Kubernetes",
+                "properties": {
+                  "structurizr.dsl.identifier": "produkcja.ovh.vps.k3s"
+                },
+                "tags": "Element,Deployment Node",
+                "technology": "k3s"
+              }
+            ],
+            "description": "4 vCPU, 8 GB RAM. Firewall ufw i fail2ban: otwarte 22, 80, 443 oraz 6443 tylko dla adresu maszyny CI.",
+            "environment": "Produkcja",
+            "id": "100",
+            "instances": "1",
+            "name": "Serwer VPS",
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.ovh.vps"
+            },
+            "tags": "Element,Deployment Node",
+            "technology": "Ubuntu LTS"
+          }
+        ],
+        "description": "Dostawca serwera.",
+        "environment": "Produkcja",
+        "id": "99",
+        "instances": "1",
+        "name": "OVHcloud",
+        "properties": {
+          "structurizr.dsl.identifier": "produkcja.ovh"
+        },
+        "tags": "Element,Deployment Node,Dostawca",
+        "technology": "Chmura"
+      },
+      {
+        "description": "Systemy innych dostawców.",
+        "environment": "Produkcja",
+        "id": "129",
+        "instances": "1",
+        "name": "Usługi zewnętrzne",
+        "properties": {
+          "structurizr.dsl.identifier": "produkcja.zewnetrzne"
+        },
+        "softwareSystemInstances": [
+          {
+            "environment": "Produkcja",
+            "id": "130",
+            "instanceId": 1,
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.zewnetrzne.idpI"
+            },
+            "softwareSystemId": "25",
+            "tags": "Software System Instance"
+          },
+          {
+            "environment": "Produkcja",
+            "id": "134",
+            "instanceId": 1,
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.zewnetrzne.mapyI"
+            },
+            "softwareSystemId": "26",
+            "tags": "Software System Instance"
+          },
+          {
+            "environment": "Produkcja",
+            "id": "138",
+            "instanceId": 1,
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.zewnetrzne.rejestrI"
+            },
+            "softwareSystemId": "27",
+            "tags": "Software System Instance"
+          },
+          {
+            "environment": "Produkcja",
+            "id": "140",
+            "instanceId": 1,
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.zewnetrzne.emailI"
+            },
+            "softwareSystemId": "28",
+            "tags": "Software System Instance"
+          },
+          {
+            "environment": "Produkcja",
+            "id": "142",
+            "instanceId": 1,
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.zewnetrzne.dostawcaAiI"
+            },
+            "softwareSystemId": "29",
+            "tags": "Software System Instance"
+          },
+          {
+            "environment": "Produkcja",
+            "id": "144",
+            "instanceId": 1,
+            "properties": {
+              "structurizr.dsl.identifier": "produkcja.zewnetrzne.w19115I"
+            },
+            "softwareSystemId": "30",
+            "tags": "Software System Instance"
+          }
+        ],
+        "tags": "Element,Deployment Node,Dostawca",
+        "technology": "Internet"
+      }
+    ],
+    "people": [
+      {
+        "description": "Zgłasza miejsca ze zdjęciem i lokalizacją, głosuje, proponuje projekty artystyczne, dokumentuje realizację, śledzi status.",
+        "id": "1",
+        "name": "Mieszkaniec",
+        "properties": {
+          "structurizr.dsl.identifier": "mieszkaniec"
+        },
+        "relationships": [
+          {
+            "description": "Zgłasza, głosuje, proponuje projekty, śledzi status",
+            "destinationId": "5",
+            "id": "31",
+            "sourceId": "1",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Zgłasza, głosuje, proponuje projekty, śledzi status",
+            "destinationId": "4",
+            "id": "32",
+            "linkedRelationshipId": "31",
+            "sourceId": "1"
+          }
+        ],
+        "tags": "Element,Person"
+      },
+      {
+        "description": "Zarządza aplikacją: weryfikuje zgłoszenia powyżej progu głosów, koryguje treści, zarządza użytkownikami. Nie wydaje decyzji prawnych.",
+        "id": "2",
+        "name": "Administrator",
+        "properties": {
+          "structurizr.dsl.identifier": "admin"
+        },
+        "relationships": [
+          {
+            "description": "Weryfikuje i koryguje zgłoszenia, zarządza użytkownikami",
+            "destinationId": "6",
+            "id": "33",
+            "sourceId": "2",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Weryfikuje i koryguje zgłoszenia, zarządza użytkownikami",
+            "destinationId": "4",
+            "id": "34",
+            "linkedRelationshipId": "33",
+            "sourceId": "2"
+          }
+        ],
+        "tags": "Element,Person"
+      },
+      {
+        "description": "Ma uprawnienia prawne: wydaje zgody na realizację projektów i określa dozwolone działania w lokalizacjach. Nie zarządza aplikacją.",
+        "id": "3",
+        "name": "Zarządca przestrzeni",
+        "properties": {
+          "structurizr.dsl.identifier": "zarzadca"
+        },
+        "relationships": [
+          {
+            "description": "Wydaje zgody, określa dozwolone działania",
+            "destinationId": "6",
+            "id": "35",
+            "sourceId": "3",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Wydaje zgody, określa dozwolone działania",
+            "destinationId": "4",
+            "id": "36",
+            "linkedRelationshipId": "35",
+            "sourceId": "3"
+          }
+        ],
+        "tags": "Element,Person"
+      }
+    ],
+    "softwareSystems": [
+      {
+        "containers": [
+          {
+            "description": "Jedyny kanał mieszkańca: zgłoszenia ze zdjęciem i lokalizacją, głosowanie, projekty, status.",
+            "documentation": {},
+            "id": "5",
+            "name": "Aplikacja mobilna",
+            "properties": {
+              "structurizr.dsl.identifier": "plomba.mobile"
+            },
+            "relationships": [
+              {
+                "description": "Wywołuje",
+                "destinationId": "7",
+                "id": "37",
+                "sourceId": "5",
+                "tags": "Relationship",
+                "technology": "JSON/HTTPS"
+              },
+              {
+                "description": "Wysyła i pobiera zdjęcia",
+                "destinationId": "21",
+                "id": "39",
+                "sourceId": "5",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Loguje użytkownika",
+                "destinationId": "25",
+                "id": "41",
+                "sourceId": "5",
+                "tags": "Relationship",
+                "technology": "OIDC"
+              },
+              {
+                "description": "Pobiera kafelki mapy",
+                "destinationId": "26",
+                "id": "44",
+                "sourceId": "5",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Wywołuje",
+                "destinationId": "8",
+                "id": "58",
+                "sourceId": "5",
+                "tags": "Relationship",
+                "technology": "JSON/HTTPS"
+              }
+            ],
+            "tags": "Element,Container,Mobile",
+            "technology": "React Native, TypeScript"
+          },
+          {
+            "description": "Panel administratora i zarządcy: weryfikacja, korekty, zgody, użytkownicy. Mapa zgłoszeń.",
+            "documentation": {},
+            "id": "6",
+            "name": "Aplikacja webowa",
+            "properties": {
+              "structurizr.dsl.identifier": "plomba.web"
+            },
+            "relationships": [
+              {
+                "description": "Wywołuje",
+                "destinationId": "7",
+                "id": "38",
+                "sourceId": "6",
+                "tags": "Relationship",
+                "technology": "JSON/HTTPS"
+              },
+              {
+                "description": "Wysyła i pobiera zdjęcia",
+                "destinationId": "21",
+                "id": "40",
+                "sourceId": "6",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Loguje użytkownika",
+                "destinationId": "25",
+                "id": "43",
+                "sourceId": "6",
+                "tags": "Relationship",
+                "technology": "OIDC"
+              },
+              {
+                "description": "Pobiera kafelki mapy",
+                "destinationId": "26",
+                "id": "46",
+                "sourceId": "6",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Wywołuje",
+                "destinationId": "8",
+                "id": "57",
+                "sourceId": "6",
+                "tags": "Relationship",
+                "technology": "JSON/HTTPS"
+              }
+            ],
+            "tags": "Element,Container,Web Browser",
+            "technology": "React, TypeScript"
+          },
+          {
+            "components": [
+              {
+                "description": "Endpointy dla aplikacji webowej i mobilnej. Walidacja wejścia, mapowanie DTO.",
+                "documentation": {},
+                "group": "Warstwa prezentacji",
+                "id": "8",
+                "name": "Kontrolery REST",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.kontrolery"
+                },
+                "relationships": [
+                  {
+                    "description": "Sprawdza uprawnienia",
+                    "destinationId": "9",
+                    "id": "59",
+                    "sourceId": "8",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Używa",
+                    "destinationId": "10",
+                    "id": "62",
+                    "sourceId": "8",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Używa",
+                    "destinationId": "11",
+                    "id": "63",
+                    "sourceId": "8",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Używa",
+                    "destinationId": "12",
+                    "id": "64",
+                    "sourceId": "8",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Używa",
+                    "destinationId": "13",
+                    "id": "65",
+                    "sourceId": "8",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring Web MVC"
+              },
+              {
+                "description": "Uwierzytelnianie (własne konta + OIDC) i autoryzacja według ról.",
+                "documentation": {},
+                "group": "Warstwa prezentacji",
+                "id": "9",
+                "name": "Bezpieczeństwo",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.bezpieczenstwo"
+                },
+                "relationships": [
+                  {
+                    "description": "Weryfikuje tokeny",
+                    "destinationId": "25",
+                    "id": "60",
+                    "sourceId": "9",
+                    "tags": "Relationship",
+                    "technology": "OIDC/JWKS"
+                  },
+                  {
+                    "description": "Pobiera role użytkownika",
+                    "destinationId": "10",
+                    "id": "61",
+                    "sourceId": "9",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring Security"
+              },
+              {
+                "description": "Rejestracja, profile, role: Mieszkaniec, Administrator, Zarządca.",
+                "documentation": {},
+                "group": "Warstwa domeny",
+                "id": "10",
+                "name": "Konta i role",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.konta"
+                },
+                "relationships": [
+                  {
+                    "description": "Czyta i zapisuje",
+                    "destinationId": "14",
+                    "id": "67",
+                    "sourceId": "10",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring Service"
+              },
+              {
+                "description": "Wyszukiwanie pełnotekstowe i przestrzenne (promień, dzielnica).",
+                "documentation": {},
+                "group": "Warstwa domeny",
+                "id": "11",
+                "name": "Wyszukiwanie",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.wyszukiwanie"
+                },
+                "relationships": [
+                  {
+                    "description": "Wykonuje zapytania",
+                    "destinationId": "14",
+                    "id": "68",
+                    "sourceId": "11",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring Service"
+              },
+              {
+                "description": "Decyzje zarządcy: zgody na projekty, dozwolone działania w lokalizacjach.",
+                "documentation": {},
+                "group": "Warstwa domeny",
+                "id": "12",
+                "name": "Zgody i reguły lokalizacji",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.zgody"
+                },
+                "relationships": [
+                  {
+                    "description": "Zmienia status projektu po decyzji",
+                    "destinationId": "13",
+                    "id": "66",
+                    "sourceId": "12",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Czyta i zapisuje",
+                    "destinationId": "14",
+                    "id": "69",
+                    "sourceId": "12",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring Service"
+              },
+              {
+                "description": "Workflow statusów, głosowanie z progiem, weryfikacja administratora, projekty i dokumentacja realizacji.",
+                "documentation": {},
+                "group": "Warstwa domeny",
+                "id": "13",
+                "name": "Zgłoszenia i projekty",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.zgloszenia"
+                },
+                "relationships": [
+                  {
+                    "description": "Czyta i zapisuje",
+                    "destinationId": "14",
+                    "id": "70",
+                    "sourceId": "13",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Rejestruje operacje i decyzje",
+                    "destinationId": "15",
+                    "id": "71",
+                    "sourceId": "13",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Zleca przetwarzanie, dostaje wyniki",
+                    "destinationId": "16",
+                    "id": "73",
+                    "sourceId": "13",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Zgłasza zmianę statusu",
+                    "destinationId": "17",
+                    "id": "74",
+                    "sourceId": "13",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Przekazuje zgłoszenia",
+                    "destinationId": "18",
+                    "id": "75",
+                    "sourceId": "13",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Geokoduje, sprawdza właściciela",
+                    "destinationId": "19",
+                    "id": "76",
+                    "sourceId": "13",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring Service"
+              },
+              {
+                "description": "Dostęp do danych, zapytania PostGIS i pełnotekstowe.",
+                "documentation": {},
+                "group": "Warstwa infrastruktury",
+                "id": "14",
+                "name": "Repozytoria",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.repozytoria"
+                },
+                "relationships": [
+                  {
+                    "description": "Czyta i zapisuje",
+                    "destinationId": "23",
+                    "id": "77",
+                    "sourceId": "14",
+                    "tags": "Relationship",
+                    "technology": "JDBC"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring Data JPA, Hibernate Spatial"
+              },
+              {
+                "description": "Zapisuje każdą operację i decyzję (kto, co, kiedy).",
+                "documentation": {},
+                "group": "Warstwa infrastruktury",
+                "id": "15",
+                "name": "Rejestr operacji",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.audyt"
+                },
+                "relationships": [
+                  {
+                    "description": "Zapisuje wpisy",
+                    "destinationId": "14",
+                    "id": "72",
+                    "sourceId": "15",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring Events, JPA"
+              },
+              {
+                "description": "Publikuje zadania dla Serwisu zdjęć i AI, odbiera wyniki.",
+                "documentation": {},
+                "group": "Warstwa infrastruktury",
+                "id": "16",
+                "name": "Klient kolejki",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.kolejka"
+                },
+                "relationships": [
+                  {
+                    "description": "Publikuje zadania, odbiera wyniki",
+                    "destinationId": "20",
+                    "id": "78",
+                    "sourceId": "16",
+                    "tags": "Relationship",
+                    "technology": "AMQP"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring AMQP"
+              },
+              {
+                "description": "Wysyła e-maile o zmianie statusu.",
+                "documentation": {},
+                "group": "Warstwa infrastruktury",
+                "id": "17",
+                "name": "Powiadomienia e-mail",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.email"
+                },
+                "relationships": [
+                  {
+                    "description": "Wysyła e-maile",
+                    "destinationId": "28",
+                    "id": "79",
+                    "sourceId": "17",
+                    "tags": "Relationship",
+                    "technology": "SMTP"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring Mail"
+              },
+              {
+                "description": "Wymienny adapter: atrapa albo prawdziwe API 19115.",
+                "documentation": {},
+                "group": "Warstwa infrastruktury",
+                "id": "18",
+                "name": "Adapter 19115",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.adapter19115"
+                },
+                "relationships": [
+                  {
+                    "description": "Przekazuje zgłoszenia",
+                    "destinationId": "30",
+                    "id": "80",
+                    "sourceId": "18",
+                    "tags": "Relationship",
+                    "technology": "HTTPS"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Java, port i adapter"
+              },
+              {
+                "description": "Geokodowanie adresów i sprawdzanie właściciela terenu.",
+                "documentation": {},
+                "group": "Warstwa infrastruktury",
+                "id": "19",
+                "name": "Klient usług geo",
+                "properties": {
+                  "structurizr.dsl.identifier": "plomba.api.geo"
+                },
+                "relationships": [
+                  {
+                    "description": "Geokoduje adresy",
+                    "destinationId": "26",
+                    "id": "81",
+                    "sourceId": "19",
+                    "tags": "Relationship",
+                    "technology": "HTTPS"
+                  },
+                  {
+                    "description": "Sprawdza właściciela terenu",
+                    "destinationId": "27",
+                    "id": "82",
+                    "sourceId": "19",
+                    "tags": "Relationship",
+                    "technology": "HTTPS"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Spring RestClient"
+              }
+            ],
+            "description": "Workflow zgłoszeń i projektów, głosy, zgody, konta, rejestr operacji, wyszukiwanie pełnotekstowe i przestrzenne, adapter 19115.",
+            "documentation": {},
+            "id": "7",
+            "name": "API Plomby",
+            "properties": {
+              "structurizr.dsl.identifier": "plomba.api"
+            },
+            "relationships": [
+              {
+                "description": "Czyta i zapisuje",
+                "destinationId": "23",
+                "id": "47",
+                "sourceId": "7",
+                "tags": "Relationship",
+                "technology": "JDBC"
+              },
+              {
+                "description": "Publikuje zadania, odbiera wyniki",
+                "destinationId": "20",
+                "id": "48",
+                "sourceId": "7",
+                "tags": "Relationship",
+                "technology": "AMQP"
+              },
+              {
+                "description": "Weryfikuje tokeny",
+                "destinationId": "25",
+                "id": "49",
+                "sourceId": "7",
+                "tags": "Relationship",
+                "technology": "OIDC/JWKS"
+              },
+              {
+                "description": "Geokoduje adresy",
+                "destinationId": "26",
+                "id": "50",
+                "sourceId": "7",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Sprawdza właściciela terenu",
+                "destinationId": "27",
+                "id": "51",
+                "sourceId": "7",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              },
+              {
+                "description": "Wysyła e-maile o zmianie statusu",
+                "destinationId": "28",
+                "id": "53",
+                "sourceId": "7",
+                "tags": "Relationship",
+                "technology": "SMTP"
+              },
+              {
+                "description": "Przekazuje zgłoszenia (adapter)",
+                "destinationId": "30",
+                "id": "55",
+                "sourceId": "7",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              }
+            ],
+            "tags": "Element,Container",
+            "technology": "Java, Spring Boot, REST"
+          },
+          {
+            "description": "Asynchroniczna komunikacja między API a serwisami zdjęć i AI.",
+            "documentation": {},
+            "id": "20",
+            "name": "Kolejka komunikatów",
+            "properties": {
+              "structurizr.dsl.identifier": "plomba.broker"
+            },
+            "tags": "Element,Container,Queue",
+            "technology": "RabbitMQ"
+          },
+          {
+            "description": "Przyjmuje, przechowuje i przetwarza zdjęcia (miniatury, kompresja, metadane). Może działać na osobnym serwerze.",
+            "documentation": {},
+            "id": "21",
+            "name": "Serwis zdjęć",
+            "properties": {
+              "structurizr.dsl.identifier": "plomba.zdjecia"
+            },
+            "relationships": [
+              {
+                "description": "Odbiera zadania, publikuje wyniki przetwarzania",
+                "destinationId": "20",
+                "id": "83",
+                "sourceId": "21",
+                "tags": "Relationship",
+                "technology": "AMQP"
+              },
+              {
+                "description": "Zapisuje i odczytuje pliki",
+                "destinationId": "24",
+                "id": "84",
+                "sourceId": "21",
+                "tags": "Relationship",
+                "technology": "S3 API"
+              }
+            ],
+            "tags": "Element,Container",
+            "technology": "Java, Spring Boot"
+          },
+          {
+            "description": "Jedno API dla walidacji, klasyfikacji, grupowania zgłoszeń i nakładki 2D. Wymienni dostawcy: zewnętrzne API albo własny model.",
+            "documentation": {},
+            "id": "22",
+            "name": "Serwis AI",
+            "properties": {
+              "structurizr.dsl.identifier": "plomba.ai"
+            },
+            "relationships": [
+              {
+                "description": "Odbiera zadania, publikuje wyniki analizy",
+                "destinationId": "20",
+                "id": "85",
+                "sourceId": "22",
+                "tags": "Relationship",
+                "technology": "AMQP"
+              },
+              {
+                "description": "Odczytuje zdjęcia, zapisuje nakładki",
+                "destinationId": "24",
+                "id": "86",
+                "sourceId": "22",
+                "tags": "Relationship",
+                "technology": "S3 API"
+              },
+              {
+                "description": "Wysyła zapytania do modelu (opcjonalnie)",
+                "destinationId": "29",
+                "id": "87",
+                "sourceId": "22",
+                "tags": "Relationship",
+                "technology": "HTTPS"
+              }
+            ],
+            "tags": "Element,Container",
+            "technology": "Python, FastAPI"
+          },
+          {
+            "description": "Użytkownicy, zgłoszenia, projekty, głosy, statusy, zgody, rejestr operacji. Indeksy pełnotekstowe i przestrzenne.",
+            "documentation": {},
+            "id": "23",
+            "name": "Baza danych",
+            "properties": {
+              "structurizr.dsl.identifier": "plomba.db"
+            },
+            "tags": "Element,Container,Database",
+            "technology": "PostgreSQL, PostGIS"
+          },
+          {
+            "description": "Zdjęcia zgłoszeń, wizualizacje projektów, dokumentacja realizacji.",
+            "documentation": {},
+            "id": "24",
+            "name": "Magazyn plików",
+            "properties": {
+              "structurizr.dsl.identifier": "plomba.pliki"
+            },
+            "tags": "Element,Container,Storage",
+            "technology": "S3 (MinIO)"
+          }
+        ],
+        "description": "Zbiera zgłoszenia i projekty, prowadzi wieloetapowy workflow z rolami, przechowuje rejestr operacji i decyzji.",
+        "documentation": {
+          "decisions": [
+            {
+              "id": "1",
+              "date": "2026-12-17T00:00:00Z",
+              "status": "Accepted",
+              "title": "System Roles",
+              "content": "# 1. System Roles\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nPlomba connects people who report urban defects and vote, people who propose artistic projects, and decision-makers: technical (managing the application) and legal (issuing permits for interventions in public space).\n\nIn the initial project proposal, we assumed a separate verified artist role (e.g. Academy of Fine Arts students verified by student ID or portfolio). However, this restricts most residents from proposing projects and adds a separate verification workflow.\n\nWe also need to separate who manages the application from who holds legal authority to approve work at a given location.\n\nOptions considered:\n1. A separate, verified artist role.\n2. Any citizen can propose projects.\n3. A single \"management\" role combining app administration and legal permits.\n4. Separate roles: Administrator (application) and Space Manager (permits).\n\n## Decision\n\nThe system has three roles:\n\n- **Citizen (`CITIZEN`)** — reports places with photos and location, votes, proposes artistic projects, documents completions, and tracks status. There is no separate artist role: every citizen can propose a project (with dedicated resident and artist/maker views in the mobile app).\n- **Administrator (`ADMIN`)** — manages the application: verifies reports above the vote threshold, corrects content, and manages users. Does not issue legal decisions.\n- **Space Manager (`MANAGER`)** — holds legal authority: issues permits for projects and defines allowed actions per location. Does not administer the application.\n\nWe chose options 2 and 4: maximizing community participation while separating technical responsibility from legal authority.\n\n## Consequences\n\n- Broader community participation: anyone can propose a project, not only verified artists.\n- Simpler account model with no artist verification process.\n- No upfront guarantee of project author qualifications, balanced by community voting, administrator verification, and space manager approval before execution.\n- Clear separation of duties: space managers do not need admin privileges, and administrators do not make legal decisions.\n- Highlighting artists can be added later without changing roles (e.g. a profile badge or portfolio).\n",
+              "format": "Markdown"
+            },
+            {
+              "id": "2",
+              "date": "2026-12-17T00:00:00Z",
+              "status": "Accepted",
+              "title": "Email and In-App Notifications Instead of Push",
+              "content": "# 2. Email and In-App Notifications Instead of Push\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nCitizens need to know when the status of their reports and projects changes (vote threshold reached, verification, manager approval, completion).\n\nThe mobile app is built with React Native and Expo. Push notifications rely on OS services (APNs on iOS, FCM on Android), which require:\n- a custom native build,\n- an Apple push key on iOS, which requires a paid Apple Developer Program account.\n\nMost of the team tests on iPhones, so we could not demo push notifications without a paid account.\n\nOptions considered:\n1. Push notifications via Expo Push Service.\n2. Email only.\n3. Email plus in-app notifications.\n\n## Decision\n\nIn the initial version:\n- **Email on status change** (handled by the Email Notifications component in the API),\n- **In-app notifications**: a change log and badge on the \"My items\" tab, fetched from the API when opening the app.\n\nPush notifications are deferred to a later iteration.\n\n## Consequences\n\n- Zero cost and works in Expo Go, making it easy to demonstrate.\n- Users do not get lock-screen notifications — they learn about updates via email or by opening the app.\n- Push can be added later without changing the architecture: add a new API component, integrate Expo Push Service, and store device tokens per user.\n",
+              "format": "Markdown"
+            },
+            {
+              "id": "3",
+              "date": "2026-12-17T00:00:00Z",
+              "status": "Accepted",
+              "title": "CI Environment on an Azure Virtual Machine",
+              "content": "# 3. CI Environment on an Azure Virtual Machine\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nThe team needs a shared continuous integration environment: Jenkins (builds, tests, formatting checks, code coverage) and Nexus (libraries and application artifacts). Configuration for both tools lives in the repository: Docker Compose files and Jenkins Configuration as Code (JCasC), with secrets kept outside the repo in `.env`.\n\nRunning Jenkins and Nexus on individual laptops does not provide a shared build history or shared artifact repository.\n\n## Decision\n\nJenkins and Nexus run on a shared Azure VM via Docker Compose (`docker compose up`):\n\n- Jenkins and Nexus ports bind to `127.0.0.1`; the team connects over an SSH tunnel (each member has their own key).\n- The VM is started during team work sessions and deallocated afterward to save Azure credits.\n\n## Consequences\n\n- One shared CI environment for the whole team, reproducible on another machine in a few commands from the repository.\n- Jenkins and Nexus admin UIs are not exposed to the public internet.\n- The VM must be started/deallocated manually and credit usage monitored.\n- No builds or deployments happen while the VM is off. Jenkins uses Poll SCM, so it catches up once started. GitHub webhooks cannot reach Jenkins directly.\n- Production does not run on this VM, so stopping it does not affect end users (see ADR 6).\n",
+              "format": "Markdown"
+            },
+            {
+              "id": "4",
+              "date": "2026-12-17T00:00:00Z",
+              "status": "Accepted",
+              "title": "Mobile App in React Native with Expo",
+              "content": "# 4. Mobile App in React Native with Expo\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nThe initial project proposal assumed a web-only React frontend. However, the core citizen workflow is reporting a place with a photo taken on-site and GPS location, requiring smooth access to the phone's camera, gallery, and GPS.\n\nThe team knows React and TypeScript, and everyone tests on iPhones.\n\nOptions considered:\n1. Web app / PWA in React — single frontend for everyone, but limited and inconsistent camera/device access in mobile browsers, especially on iOS.\n2. Native apps (Swift and Kotlin) — full device access, but two codebases and two new languages for the team.\n3. React Native with Expo — single TypeScript codebase for iOS and Android, with ready-made modules for camera, gallery, and location.\n\n## Decision\n\nThe citizen app is built with **React Native and Expo** (TypeScript). It is the sole channel for citizens: reporting, voting, proposing projects, and tracking status.\n\nThe Administrator and Space Manager panel remains a **React web application**, as those roles primarily work on desktop computers.\n\n## Consequences\n\n- Reuses the team's React and TypeScript skills across iOS and Android with one codebase.\n- Camera, gallery, and location are handled by Expo modules; OS permission prompts must be declared in app config.\n- Fast on-device demos via Expo Go without app store publishing.\n- Native modules outside Expo Go (e.g. native Google Sign-In) and push notifications require a development build (a Mac or paid Apple Developer account on iOS, see ADR 2).\n- Two frontends (mobile and web) to maintain, both consuming the same REST API.\n- Change compared to the initial project proposal (web-only frontend).\n",
+              "format": "Markdown"
+            },
+            {
+              "id": "5",
+              "date": "2026-12-17T00:00:00Z",
+              "status": "Accepted",
+              "title": "Database Migrations with Flyway",
+              "content": "# 5. Database Migrations with Flyway\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nThe PostgreSQL schema (with PostGIS) will evolve as the application grows. Every schema change must be applied consistently across local, test, and production environments.\n\nManual SQL scripts applied on servers are error-prone and cause startup or runtime failures when code and schema drift apart.\n\nBecause the API runs as two replicas (see ADR 6), migrations must not execute twice concurrently.\n\nOptions considered:\n1. Hibernate `ddl-auto=update` — automatic changes from entities; no history or control, risky in production.\n2. Manual SQL scripts run on the server.\n3. Liquibase — XML/YAML/SQL migrations, database-agnostic, automatic rollbacks.\n4. Flyway — versioned SQL migration files.\n\n## Decision\n\nWe use **Flyway**:\n- Migrations are versioned SQL files in `src/main/resources/db/migration` (e.g. `V1__init.sql`, `V2__votes.sql`); PostGIS is enabled via `CREATE EXTENSION IF NOT EXISTS postgis`.\n- Migrations run automatically on API startup (Spring Boot integration).\n- Hibernate only validates schema compatibility (`spring.jpa.hibernate.ddl-auto=validate`).\n\nLiquibase was rejected because database portability and complex formats add no value for a single PostgreSQL database, and plain SQL is easiest for the team to review.\n\n## Consequences\n\n- The schema always matches the deployed code version with zero manual steps.\n- Schema changes are reviewed in pull requests alongside code and tracked in `flyway_schema_history`.\n- With two API replicas, Flyway locks the database during migration so the second replica waits instead of duplicating work.\n- Applied migrations must never be edited — every fix or rollback requires a new migration file.\n- Later, migrations can be moved to a dedicated Kubernetes Job running before API rollout.\n",
+              "format": "Markdown"
+            },
+            {
+              "id": "6",
+              "date": "2026-12-17T00:00:00Z",
+              "status": "Accepted",
+              "title": "Production on Kubernetes (k3s) on a Dedicated VPS",
+              "content": "# 6. Production on Kubernetes (k3s) on a Dedicated VPS\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nThe application needs a production environment available 24/7. The Azure CI VM is deallocated outside team work hours (see ADR 3), so production cannot run on it.\n\nProduction requirements:\n- zero-downtime API updates,\n- automatic service restart on crash,\n- isolation of production from CI tooling (security and resources),\n- low cost.\n\nOptions considered:\n1. Docker Compose on a VPS — simple and lightweight, but container restarts cause brief downtime and there is no automatic rollback on a broken release.\n2. Full multi-node Kubernetes cluster — high availability, but high cost and operational overhead.\n3. Single-node **k3s** cluster (lightweight Kubernetes) on a VPS.\n\n## Decision\n\nProduction runs on a **single-node k3s cluster** on an OVHcloud VPS (4 vCPU, 8 GB RAM), separate from CI:\n- **Traefik Ingress** (bundled with k3s) + `cert-manager` is the single public entry point: HTTPS (Let's Encrypt), domain routing, upload size limits,\n- Plomba services run in namespace `plomba`; **NetworkPolicy** restricts access to the database, queue, and object storage to Plomba services only,\n- **API as a 2-replica Deployment** with rolling updates; Photo Service, AI Service, and web panel nginx as Deployments,\n- PostgreSQL, RabbitMQ, and MinIO as **StatefulSets with persistent volumes**,\n- server firewall (`ufw`, `fail2ban`): ports 22, 80, 443 open, and port 6443 restricted to the CI VM IP.\n\n## Consequences\n\n- Zero-downtime API rollouts, automatic restarts, and readiness checks prevent broken versions from replacing healthy pods.\n- Production is isolated from CI: heavy builds or a CI compromise do not directly take down production.\n- Reuses Kubernetes knowledge from the course, with a straightforward scale-out path by adding nodes.\n- Single node remains a single point of failure for host outages (two API replicas protect against app crashes, not host failure).\n- k3s consumes part of server memory, so every workload must define `resources.requests` and `limits`.\n- Higher complexity than Docker Compose (manifests, Ingress, NetworkPolicy, persistent volumes); volumes require off-server backups.\n",
+              "format": "Markdown"
+            },
+            {
+              "id": "7",
+              "date": "2026-12-17T00:00:00Z",
+              "status": "Accepted",
+              "title": "Docker Images in Nexus Tagged with Commit SHA",
+              "content": "# 7. Docker Images in Nexus Tagged with Commit SHA\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\nAmended by [10. Nexus Docker Registry Exposed via Caddy with HTTPS](0010-docker-registry-via-caddy.md).\n\n## Context\n\nKubernetes runs container images pulled from a registry ([Kubernetes – Images](https://kubernetes.io/docs/concepts/containers/images/)). Images for the API, Photo Service, and AI Service need a build and storage pipeline.\n\nNexus on the CI VM already stores Maven libraries and `.jar` artifacts. The CI VM is turned off between sessions, and Nexus is otherwise only reachable via SSH tunnel.\n\nOptions considered:\n1. Hosted Docker repository in Nexus — all artifacts in one place.\n2. GitHub Container Registry — always available without exposing the CI VM, but splits artifacts across two systems.\n3. Building images on the production server from `.jar` files — rejected: violates build-once-deploy-anywhere ([The Twelve-Factor App](https://12factor.net/build-release-run)), puts build tools on prod, and does not cover the Python AI service.\n\n## Decision\n\n- Jenkins builds each image **once** in CI and pushes it to a **hosted Docker repository in Nexus** ([Sonatype – Hosted Repository for Docker](https://help.sonatype.com/en/hosted-repository-for-docker.html)).\n- Images are tagged with the **commit short SHA** (e.g. `plomba-api:3f9c2ab`); production always deploys an explicit tag, never `latest`.\n- The Nexus Docker registry is exposed over **HTTPS** and restricted to the production server IP; the CI VM has a static public IP.\n- k3s pulls images from Nexus using credentials in `registries.yaml` ([K3s – Private Registry Configuration](https://docs.k3s.io/installation/private-registry)).\n\n## Consequences\n\n- All artifacts (libraries, `.jar`, container images) live in one place with unified permissions and version history.\n- Production version is always traceable to an exact commit; rollback means deploying a previous tag.\n- With immutable non-`latest` tags and `IfNotPresent`, pod restarts use locally cached images so production keeps running when the CI VM is off.\n- Requires exposing the Nexus Docker registry over HTTPS with IP filtering and a static Azure IP.\n- Deploying a new release requires the CI VM to be running — acceptable since CI runs the pipeline anyway.\n",
+              "format": "Markdown"
+            },
+            {
+              "id": "8",
+              "date": "2026-12-17T00:00:00Z",
+              "status": "Accepted",
+              "title": "Jenkins Deployment via kubectl with Restricted RBAC Account",
+              "content": "# 8. Jenkins Deployment via kubectl with Restricted RBAC Account\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\nAmended by [10. Nexus Docker Registry Exposed via Caddy with HTTPS](0010-docker-registry-via-caddy.md).\n\n## Context\n\nAfter building and testing a new version, the CI pipeline must deploy it to the k3s production cluster (see ADR 6). Jenkins runs on a separate Azure VM.\n\nThe pipeline should deploy automatically and report rollout status, while ensuring a compromised Jenkins cannot take full control of the production server.\n\nOptions considered:\n1. SSH to the server as a restricted `deploy` user.\n2. Exposing the production Docker socket or cluster-admin credentials — effectively root access ([OWASP Docker Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)).\n3. `kubectl` with a least-privilege Kubernetes `ServiceAccount` (RBAC).\n4. GitOps (e.g. Argo CD) — cluster pulls changes from Git without CI cluster access.\n\n## Decision\n\nThe pipeline pushes deployments via **`kubectl` with a restricted RBAC account**:\n- `ServiceAccount` `jenkins-deployer` bound to a Role limited to namespace `plomba` and updating Deployment images only ([Kubernetes RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)),\n- kubeconfig stored in Jenkins Credentials, never in Git,\n- deployment runs `kubectl set image` with the commit SHA tag (see ADR 7) followed by `kubectl rollout status` so failed rollouts fail the pipeline,\n- Kubernetes API port (`6443`) open in firewall only for the CI VM IP.\n\n## Consequences\n\n- Deployment results appear directly in Jenkins alongside build and test reports.\n- Least privilege: Jenkins cannot create/delete resources, read secrets, or act outside namespace `plomba`.\n- Port `6443` is exposed to a single static IP (depends on the Azure CI VM static IP).\n- Deployments require the CI VM to be running; migrating to GitOps later remains straightforward.\n",
+              "format": "Markdown"
+            },
+            {
+              "id": "9",
+              "date": "2026-12-17T00:00:00Z",
+              "status": "Accepted",
+              "title": "Separate Photo and AI Services Communicating via RabbitMQ",
+              "content": "# 9. Separate Photo and AI Services Communicating via RabbitMQ\n\nDate: 2026-12-17\n\n## Status\n\nAccepted\n\n## Context\n\nTwo workloads in Plomba are significantly heavier and slower than standard CRUD requests:\n\n- **Photos** — citizens upload multi-MB photos from phones that must be stored and processed (thumbnails, compression, metadata extraction). Our project proposal committed to handling photo storage and processing in a separate, independently deployable component connected asynchronously via a message queue.\n- **AI** — report validation and classification, grouping similar reports, and 2D project overlay onto place photos. These tasks take several seconds and may depend on rate-limited or external AI providers. The best AI ecosystem is Python, whereas the core API is Java. Providers must be swappable (external API or self-hosted model).\n\nThe API runs as two replicas (see ADR 6) and must stay responsive regardless of how many photos or AI jobs are queued.\n\nOptions considered:\n1. Everything inside the core API — simplest deployment, but heavy workloads slow down API requests, forces AI into Java, and breaks our proposal commitment.\n2. Separate services called synchronously over REST — API blocks waiting for results, and downstream outages immediately fail user requests.\n3. Separate services with **Apache Kafka** (mentioned in the initial proposal) — distributed event log built for replay and very high throughput ([Kafka Introduction](https://kafka.apache.org/documentation/#introduction)).\n4. Separate services with **RabbitMQ** — task queue broker with per-message acknowledgements, retries, and dead-letter queues.\n\n## Decision\n\n- **Photo Service** (Java, Spring Boot) is a separate container. Clients upload/download photos directly over HTTPS; the service stores files in S3-compatible object storage (MinIO) and processes them.\n- **AI Service** (Python, FastAPI) is a separate container exposing a unified interface for all AI features with swappable model providers.\n- The core API communicates with both services **asynchronously via RabbitMQ**: it publishes jobs (photo processing, AI analysis) with IDs/parameters, and services fetch binaries from MinIO and publish results back.\n- Consumers acknowledge messages only after completion ([RabbitMQ Confirms](https://www.rabbitmq.com/docs/confirms)); repeatedly failing jobs route to a dead-letter queue ([RabbitMQ DLX](https://www.rabbitmq.com/docs/dlx)).\n\nWe chose RabbitMQ over Kafka because we need a lightweight task queue, not an event stream: built-in acks/retries/DLQ, smaller memory footprint on an 8 GB RAM VPS (see ADR 6), and mature clients in both Java (Spring AMQP) and Python (`pika` / `aio-pika`).\n\n## Consequences\n\n- Submitting a report or photo returns immediately without waiting for thumbnails or AI inference.\n- External AI rate limits or outages do not block user submissions; jobs wait in the queue.\n- The Photo Service can be moved to another host or cloud with only RabbitMQ and MinIO access.\n- More moving parts to run and monitor locally (Docker Compose) and in k3s.\n- Results arrive asynchronously: the UI must display a \"processing\" state until thumbnails/AI outputs are ready.\n- Message handlers must be idempotent (at-least-once delivery), message schemas act as an inter-service contract, and correlation IDs are needed for tracing.\n- RabbitMQ requires a persistent StatefulSet volume (see ADR 6).\n- Change compared to the initial project proposal (RabbitMQ instead of Kafka).\n",
+              "format": "Markdown"
+            },
+            {
+              "id": "10",
+              "date": "2026-12-18T00:00:00Z",
+              "status": "Accepted",
+              "title": "Nexus Docker Registry Exposed via Caddy with HTTPS",
+              "content": "# 10. Nexus Docker Registry Exposed via Caddy with HTTPS\n\nDate: 2026-12-18\n\n## Status\n\nAccepted\n\nAmends [7. Docker Images in Nexus Tagged with Commit SHA](0007-docker-registry-in-nexus.md) and [8. Jenkins Deployment via kubectl with Restricted RBAC Account](0008-kubectl-rbac-deployment.md).\n\n## Context\n\nADR 7 requires k3s on the OVH server to pull Docker images from Nexus over HTTPS. Nexus on the Azure CI VM only listens locally (`127.0.0.1:8081`) without TLS. The CI VM has DNS name `plomba-dev.austriaeast.cloudapp.azure.com` but no reverse proxy.\n\nAdditionally, the Jenkins container needs Docker access to build images.\n\nOptions considered for HTTPS:\n1. **Caddy** as a Docker Compose reverse proxy alongside Nexus — automatically obtains and renews Let's Encrypt certificates.\n2. Hosting a registry inside k3s on OVH behind Traefik — avoids a new component, but reverses ADR 7.\n\nOptions considered for building images in Jenkins:\n1. Mounting the CI VM Docker socket into the Jenkins container.\n\n## Decision\n\n- **Caddy** in a separate Compose stack (`caddy/`) on network `plomba-ci` exposes **only** the Nexus `docker-hosted` repository (port `8083`) at `plomba-dev.austriaeast.cloudapp.azure.com`.\n- Azure firewall: port **443** allowed only from the OVH server and the CI VM itself; port **80** open solely for Let's Encrypt ACME challenge and HTTPS redirect. Jenkins and Nexus admin UIs remain SSH-tunnel only.\n- Nexus accounts: `jenkins` with `docker-push` role (immutable tags, redeploy disabled), `k3s-pull` with read-only `docker-pull` role (configured in `registries.yaml` on OVH). Anonymous access disabled.\n- Jenkins builds images via the **CI VM Docker socket** and includes the `docker` CLI and matching `kubectl` binary.\n\n## Consequences\n\n- Adds Caddy and Azure firewall rules to the C4 deployment view and maintenance surface.\n- Mounting the Docker socket effectively grants Jenkins root on the CI VM — acceptable because the VM is dedicated solely to CI and builds run only on reviewed code from `main`.\n- New deployments require the CI VM to be running; live production does not (`imagePullPolicy: IfNotPresent`).\n- Moving CI to another host only requires updating `REGISTRY_HOST`, `registries.yaml`, and the image registry prefix in `k8s/20-api.yaml`.\n",
+              "format": "Markdown"
+            }
+          ]
+        },
+        "id": "4",
+        "name": "Plomba",
+        "properties": {
+          "structurizr.dsl.identifier": "plomba"
+        },
+        "relationships": [
+          {
+            "description": "Loguje użytkownika",
+            "destinationId": "25",
+            "id": "42",
+            "linkedRelationshipId": "41",
+            "sourceId": "4",
+            "technology": "OIDC"
+          },
+          {
+            "description": "Pobiera kafelki mapy",
+            "destinationId": "26",
+            "id": "45",
+            "linkedRelationshipId": "44",
+            "sourceId": "4",
+            "technology": "HTTPS"
+          },
+          {
+            "description": "Sprawdza właściciela terenu",
+            "destinationId": "27",
+            "id": "52",
+            "linkedRelationshipId": "51",
+            "sourceId": "4",
+            "technology": "HTTPS"
+          },
+          {
+            "description": "Wysyła e-maile o zmianie statusu",
+            "destinationId": "28",
+            "id": "54",
+            "linkedRelationshipId": "53",
+            "sourceId": "4",
+            "technology": "SMTP"
+          },
+          {
+            "description": "Przekazuje zgłoszenia (adapter)",
+            "destinationId": "30",
+            "id": "56",
+            "linkedRelationshipId": "55",
+            "sourceId": "4",
+            "technology": "HTTPS"
+          },
+          {
+            "description": "Wysyła zapytania do modelu (opcjonalnie)",
+            "destinationId": "29",
+            "id": "88",
+            "linkedRelationshipId": "87",
+            "sourceId": "4",
+            "technology": "HTTPS"
+          }
+        ],
+        "tags": "Element,Software System"
+      },
+      {
+        "description": "Zewnętrzne logowanie (OAuth2 / OIDC), np. Google.",
+        "documentation": {},
+        "id": "25",
+        "name": "Dostawca tożsamości",
+        "properties": {
+          "structurizr.dsl.identifier": "idp"
+        },
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Mapy i geokodowanie (np. OpenStreetMap).",
+        "documentation": {},
+        "id": "26",
+        "name": "Serwis map",
+        "properties": {
+          "structurizr.dsl.identifier": "mapy"
+        },
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Dane o właścicielu terenu (np. Geoportal / EGiB).",
+        "documentation": {},
+        "id": "27",
+        "name": "Rejestr gruntów",
+        "properties": {
+          "structurizr.dsl.identifier": "rejestr"
+        },
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Wysyła powiadomienia e-mail o zmianach statusów (SMTP).",
+        "documentation": {},
+        "id": "28",
+        "name": "Serwis e-mail",
+        "properties": {
+          "structurizr.dsl.identifier": "powiadomienia"
+        },
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Zewnętrzne API modeli (np. Claude API). Opcjonalne – zamiennik własnego modelu.",
+        "documentation": {},
+        "id": "29",
+        "name": "Dostawca modeli AI",
+        "properties": {
+          "structurizr.dsl.identifier": "dostawcaAi"
+        },
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Miejski system zgłoszeń. Rozszerzenie: integracja przez wymienny adapter, początkowo atrapa.",
+        "documentation": {},
+        "id": "30",
+        "name": "Warszawa 19115",
+        "properties": {
+          "structurizr.dsl.identifier": "w19115"
+        },
+        "tags": "Element,Software System,External,Optional"
+      }
+    ]
+  },
+  "name": "Plomba",
+  "properties": {
+    "structurizr.inspection.error": "33",
+    "structurizr.inspection.info": "0",
+    "structurizr.inspection.ignore": "0",
+    "structurizr.inspection.warning": "0"
+  },
+  "views": {
+    "componentViews": [
+      {
+        "containerId": "7",
+        "dimensions": {
+          "height": 5100,
+          "width": 8650
+        },
+        "elements": [
+          {
+            "id": "1",
+            "x": 3499,
+            "y": 359
+          },
+          {
+            "id": "2",
+            "x": 1499,
+            "y": 359
+          },
+          {
+            "id": "3",
+            "x": 2099,
+            "y": 359
+          },
+          {
+            "id": "5",
+            "x": 3499,
+            "y": 1059
+          },
+          {
+            "id": "6",
+            "x": 2099,
+            "y": 1059
+          },
+          {
+            "id": "8",
+            "x": 2399,
+            "y": 1759
+          },
+          {
+            "id": "9",
+            "x": 1349,
+            "y": 1759
+          },
+          {
+            "id": "10",
+            "x": 999,
+            "y": 2459
+          },
+          {
+            "id": "11",
+            "x": 1699,
+            "y": 2459
+          },
+          {
+            "id": "12",
+            "x": 2399,
+            "y": 2459
+          },
+          {
+            "id": "13",
+            "x": 3099,
+            "y": 2459
+          },
+          {
+            "id": "14",
+            "x": 1699,
+            "y": 3159
+          },
+          {
+            "id": "15",
+            "x": 2399,
+            "y": 3159
+          },
+          {
+            "id": "16",
+            "x": 5199,
+            "y": 3159
+          },
+          {
+            "id": "17",
+            "x": 3099,
+            "y": 3159
+          },
+          {
+            "id": "18",
+            "x": 3799,
+            "y": 3159
+          },
+          {
+            "id": "19",
+            "x": 4499,
+            "y": 3159
+          },
+          {
+            "id": "20",
+            "x": 6499,
+            "y": 3159
+          },
+          {
+            "id": "21",
+            "x": 2799,
+            "y": 1059
+          },
+          {
+            "id": "22",
+            "x": 7199,
+            "y": 3159
+          },
+          {
+            "id": "23",
+            "x": 1699,
+            "y": 3859
+          },
+          {
+            "id": "24",
+            "x": 7199,
+            "y": 1759
+          },
+          {
+            "id": "25",
+            "x": 199,
+            "y": 1759
+          },
+          {
+            "id": "26",
+            "x": 5199,
+            "y": 4559
+          },
+          {
+            "id": "27",
+            "x": 4499,
+            "y": 4559
+          },
+          {
+            "id": "28",
+            "x": 3099,
+            "y": 4559
+          },
+          {
+            "id": "29",
+            "x": 7999,
+            "y": 3159
+          },
+          {
+            "id": "30",
+            "x": 3799,
+            "y": 4559
+          }
+        ],
+        "externalContainerBoundariesVisible": false,
+        "key": "C3-API",
+        "name": "Component View: Plomba - API Plomby",
+        "order": 3,
+        "relationships": [
+          {
+            "id": "31"
+          },
+          {
+            "id": "33"
+          },
+          {
+            "id": "35"
+          },
+          {
+            "id": "39"
+          },
+          {
+            "id": "40"
+          },
+          {
+            "id": "57"
+          },
+          {
+            "id": "58"
+          },
+          {
+            "id": "59"
+          },
+          {
+            "id": "60"
+          },
+          {
+            "id": "61"
+          },
+          {
+            "id": "62"
+          },
+          {
+            "id": "63"
+          },
+          {
+            "id": "64"
+          },
+          {
+            "id": "65"
+          },
+          {
+            "id": "66"
+          },
+          {
+            "id": "67"
+          },
+          {
+            "id": "68"
+          },
+          {
+            "id": "69"
+          },
+          {
+            "id": "70"
+          },
+          {
+            "id": "71"
+          },
+          {
+            "id": "72"
+          },
+          {
+            "id": "73"
+          },
+          {
+            "id": "74"
+          },
+          {
+            "id": "75"
+          },
+          {
+            "id": "76"
+          },
+          {
+            "id": "77"
+          },
+          {
+            "id": "78"
+          },
+          {
+            "id": "79"
+          },
+          {
+            "id": "80"
+          },
+          {
+            "id": "81"
+          },
+          {
+            "id": "82"
+          },
+          {
+            "id": "83",
+            "position": 85,
+            "vertices": [
+              {
+                "x": 3099,
+                "y": 239
+              },
+              {
+                "x": 6724,
+                "y": 239
+              }
+            ]
+          },
+          {
+            "id": "84",
+            "position": 85,
+            "vertices": [
+              {
+                "x": 2949,
+                "y": 159
+              },
+              {
+                "x": 7424,
+                "y": 159
+              }
+            ]
+          },
+          {
+            "id": "85"
+          },
+          {
+            "id": "86"
+          },
+          {
+            "id": "87"
+          }
+        ]
+      }
+    ],
+    "configuration": {
+      "lastSavedView": "C4-Wdrozenie",
+      "styles": {
+        "elements": [
+          {
+            "background": "#85bbf0",
+            "color": "#000000",
+            "tag": "Component"
+          },
+          {
+            "background": "#438dd5",
+            "color": "#ffffff",
+            "tag": "Container"
+          },
+          {
+            "shape": "Cylinder",
+            "tag": "Database"
+          },
+          {
+            "stroke": "#888888",
+            "strokeWidth": 2,
+            "tag": "Deployment Node"
+          },
+          {
+            "border": "Dotted",
+            "tag": "Dostawca"
+          },
+          {
+            "background": "#999999",
+            "tag": "External"
+          },
+          {
+            "color": "#85bbf0",
+            "tag": "Group"
+          },
+          {
+            "background": "#e0e0e0",
+            "color": "#000000",
+            "tag": "Infrastructure Node"
+          },
+          {
+            "shape": "MobileDevicePortrait",
+            "tag": "Mobile"
+          },
+          {
+            "border": "Dashed",
+            "tag": "Optional"
+          },
+          {
+            "background": "#08427b",
+            "color": "#ffffff",
+            "shape": "Person",
+            "tag": "Person"
+          },
+          {
+            "shape": "Ellipse",
+            "tag": "Proxy"
+          },
+          {
+            "shape": "Pipe",
+            "tag": "Queue"
+          },
+          {
+            "background": "#1168bd",
+            "color": "#ffffff",
+            "tag": "Software System"
+          },
+          {
+            "shape": "Folder",
+            "tag": "Storage"
+          },
+          {
+            "shape": "WebBrowser",
+            "tag": "Web Browser"
+          }
+        ],
+        "relationships": [
+          {
+            "color": "#c62828",
+            "position": 70,
+            "tag": "Wdrozenie",
+            "thickness": 3
+          }
+        ]
+      },
+      "terminology": {}
+    },
+    "containerViews": [
+      {
+        "dimensions": {
+          "height": 3179,
+          "width": 4850
+        },
+        "elements": [
+          {
+            "id": "1",
+            "x": 200,
+            "y": 2359
+          },
+          {
+            "id": "2",
+            "x": 200,
+            "y": 709
+          },
+          {
+            "id": "3",
+            "x": 200,
+            "y": 1209
+          },
+          {
+            "id": "5",
+            "x": 1000,
+            "y": 2359
+          },
+          {
+            "id": "6",
+            "x": 1000,
+            "y": 959
+          },
+          {
+            "id": "7",
+            "x": 1800,
+            "y": 959
+          },
+          {
+            "id": "20",
+            "x": 2600,
+            "y": 1659
+          },
+          {
+            "id": "21",
+            "x": 1800,
+            "y": 2359
+          },
+          {
+            "id": "22",
+            "x": 3400,
+            "y": 1659
+          },
+          {
+            "id": "23",
+            "x": 2600,
+            "y": 959
+          },
+          {
+            "id": "24",
+            "x": 2600,
+            "y": 2359
+          },
+          {
+            "id": "25",
+            "x": 800,
+            "y": 159
+          },
+          {
+            "id": "26",
+            "x": 1400,
+            "y": 159
+          },
+          {
+            "id": "27",
+            "x": 2000,
+            "y": 159
+          },
+          {
+            "id": "28",
+            "x": 2600,
+            "y": 159
+          },
+          {
+            "id": "29",
+            "x": 4200,
+            "y": 1659
+          },
+          {
+            "id": "30",
+            "x": 3200,
+            "y": 159
+          }
+        ],
+        "externalSoftwareSystemBoundariesVisible": false,
+        "key": "C2-Kontenery",
+        "name": "Container View: Plomba",
+        "order": 2,
+        "relationships": [
+          {
+            "id": "31"
+          },
+          {
+            "id": "33"
+          },
+          {
+            "id": "35"
+          },
+          {
+            "id": "37",
+            "position": 25
+          },
+          {
+            "id": "38"
+          },
+          {
+            "id": "39"
+          },
+          {
+            "id": "40",
+            "position": 25
+          },
+          {
+            "id": "47"
+          },
+          {
+            "id": "48"
+          },
+          {
+            "id": "49"
+          },
+          {
+            "id": "50"
+          },
+          {
+            "id": "51"
+          },
+          {
+            "id": "53"
+          },
+          {
+            "id": "55"
+          },
+          {
+            "id": "83"
+          },
+          {
+            "id": "84"
+          },
+          {
+            "id": "85"
+          },
+          {
+            "id": "86"
+          },
+          {
+            "id": "87"
+          }
+        ],
+        "softwareSystemId": "4"
+      }
+    ],
+    "deploymentViews": [
+      {
+        "automaticLayout": {
+          "edgeSeparation": 50,
+          "nodeSeparation": 200,
+          "rankDirection": "LeftRight",
+          "rankSeparation": 300,
+          "vertices": true
+        },
+        "description": "Produkcja w klastrze Kubernetes (k3s) na serwerze VPS w OVH, CI (Jenkins, Nexus) na maszynie w Azure, obrazy Dockera i paczki .jar w Nexusie. Usługi zewnętrzne (logowanie, mapy, e-mail, AI, 19115) – zob. C1 i C2.",
+        "elements": [
+          {
+            "id": "89",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "90",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "91",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "92",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "93",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "94",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "95",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "96",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "97",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "98",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "99",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "100",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "101",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "102",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "103",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "104",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "105",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "106",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "107",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "108",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "111",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "112",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "115",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "116",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "117",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "118",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "122",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "123",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "125",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "126",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "129",
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "environment": "Produkcja",
+        "key": "C4-Wdrozenie",
+        "name": "Deployment View: Plomba - Produkcja",
+        "order": 4,
+        "relationships": [
+          {
+            "id": "119"
+          },
+          {
+            "id": "120"
+          },
+          {
+            "id": "121"
+          },
+          {
+            "id": "124"
+          },
+          {
+            "id": "127"
+          },
+          {
+            "id": "128"
+          },
+          {
+            "id": "146"
+          },
+          {
+            "id": "147"
+          },
+          {
+            "id": "148"
+          },
+          {
+            "id": "149"
+          },
+          {
+            "id": "150"
+          },
+          {
+            "id": "151"
+          },
+          {
+            "id": "152"
+          },
+          {
+            "id": "153"
+          },
+          {
+            "id": "154"
+          },
+          {
+            "id": "155"
+          },
+          {
+            "id": "156"
+          }
+        ],
+        "softwareSystemId": "4"
+      }
+    ],
+    "systemContextViews": [
+      {
+        "automaticLayout": {
+          "edgeSeparation": 50,
+          "nodeSeparation": 50,
+          "rankDirection": "LeftRight",
+          "rankSeparation": 100,
+          "vertices": true
+        },
+        "elements": [
+          {
+            "id": "1",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "2",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "3",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "4",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "25",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "26",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "27",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "28",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "29",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "30",
+            "x": 0,
+            "y": 0
+          }
+        ],
+        "enterpriseBoundaryVisible": true,
+        "key": "C1-Kontekst",
+        "name": "System Context View: Plomba",
+        "order": 1,
+        "relationships": [
+          {
+            "id": "32"
+          },
+          {
+            "id": "34"
+          },
+          {
+            "id": "36"
+          },
+          {
+            "id": "42"
+          },
+          {
+            "id": "45"
+          },
+          {
+            "id": "52"
+          },
+          {
+            "id": "54"
+          },
+          {
+            "id": "56"
+          },
+          {
+            "id": "88"
+          }
+        ],
+        "softwareSystemId": "4"
+      }
+    ]
+  }
+}

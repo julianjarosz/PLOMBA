@@ -1,0 +1,77 @@
+User Stories
+============
+
+US-01 – Citizen
+As a citizen, I want to quickly and easily report minor defects and neglected places in my neighborhood so that even small issues overlooked by standard municipal reporting systems can be noticed and resolved.
+
+US-02 – Citizen (Artist / Maker view, per ADR 1)
+As an artist/maker, I want to easily find neglected urban spaces suitable for artistic interventions and smoothly obtain approval to work on them so that I can realize my ideas legally without complex bureaucracy.
+
+US-03 – Administrator / Space Manager (per ADR 1)
+As an urban space manager/administrator, I want a system that automatically organizes and helps prioritize reports of minor defects so that I can manage urban space maintenance more effectively.
+
+US-04 – Contractor [Out of scope per ADR 1 – merged into Citizen]
+As a local contractor, I want to browse small jobs in my area matching my skills so that I can take on extra work and find new clients.
+
+US-05 – Volunteer [Out of scope per ADR 1 – merged into Citizen]
+As a volunteer, I want to find community initiatives and tasks needing help in my area so that I can actively improve my neighborhood.
+
+US-06 – Citizen
+As a citizen submitting a report, I want to track its progress and receive status change updates so that I know whether someone is working on it and what stage it is in.
+
+US-07 – Space Manager
+As a space manager, I want to define which actions citizens are allowed to perform on their own in specific locations so that grassroots initiatives can happen safely under proper oversight.
+
+US-08 – Space Manager
+As a space manager, I want to group several minor reports from the same location or with similar issues into one larger task to reduce organizational overhead and improve execution efficiency.
+
+US-09 – Citizen (Artist / Maker view)
+As an artist/maker, I want access to rules, constraints, and guidelines for each urban location so that I can prepare compliant project proposals with a higher chance of approval.
+
+
+Functional Requirements
+=======================
+
+Citizen (Resident view)
+-----------------------
+ID      | Priority | Requirement
+WF-M1   | Must     | Create reports of places where something can be improved
+WF-M2   | Must     | Attach photos to reports
+WF-M3   | Must     | Add a text description to reports
+WF-M4   | Must     | Add location to reports
+WF-M5   | Should   | Track report status
+WF-M6   | Should   | Browse all created reports
+WF-M7   | Should   | Filter reports by location
+WF-M8   | Should   | Upvote or downvote reports
+WF-M9   | Could    | Browse completed artistic projects
+WF-M10  | Could    | Support creator profiles
+WF-M11  | Could    | Discuss / comment under reports
+
+Citizen (Artist / Maker view, per ADR 1)
+----------------------------------------
+ID      | Priority | Requirement
+WF-A1   | Must     | Browse spaces available for revitalization
+WF-A2   | Must     | Filter spaces by location and voting results
+WF-A3   | Must     | Submit revitalization project proposals
+WF-A4   | Should   | Attach project visualizations
+WF-A5   | Should   | Track status of own project proposals
+WF-A6   | Could    | Initiate communication / negotiations about an idea
+WF-A7   | Could    | Add verified credentials / portfolio badge to profile (deferred per ADR 1)
+
+Administrator & Space Manager (split per ADR 1)
+-----------------------------------------------
+ID      | Priority | Role          | Requirement
+WF-Z1   | Must     | Administrator | Browse reports exceeding the vote threshold
+WF-Z2   | Must     | Administrator | Accept and reject reports
+WF-Z3   | Must     | Administrator | Edit / correct report details
+WF-Z4   | Must     | Space Manager | Issue legal approvals and permits
+
+System
+------
+ID      | Priority | Requirement
+WF-S1   | Should   | Automatically reject/flag invalid reports (e.g. missing photos, off-topic)
+WF-S2   | Should   | Classify reports
+WF-S3   | Should   | Overlay a 2D project onto a location photo
+WF-S4   | Could    | Estimate dimensions of reported spaces
+WF-S5   | Could    | Determine land ownership (municipal vs. private)
+WF-S6   | Could    | Group similar reports in the same location into larger tasks

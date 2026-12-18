@@ -1,16 +1,35 @@
-# Wdrożenie PLOMBA na serwer (k3s)
+# Production Deployment (k3s on VPS)
 
-Produkcja: jednowęzłowy klaster k3s na serwerze VPS (zob. ADR 6).
-Na Etap 2 obraz API budujemy lokalnie i wgrywamy na serwer ręcznie; automatyzacja (Jenkins → Nexus → kubectl, ADR 7 i 8) jest kolejnym krokiem.
+Production runs on a single-node **k3s** cluster on an OVHcloud VPS (see [ADR 6](../docs/architecture/adrs/0006-production-k3s-on-vps.md)).
+Automatic deployments run from Jenkins on every merge to `main` (see section below and [ADR 7](../docs/architecture/adrs/0007-docker-registry-in-nexus.md), [ADR 8](../docs/architecture/adrs/0008-kubectl-rbac-deployment.md), [ADR 10](../docs/architecture/adrs/0010-docker-registry-via-caddy.md)).
 
-Oznaczenia w poleceniach:
-- `IP` – publiczny adres serwera,
-- `HOST` – nazwa serwera dla HTTPS: adres IP z kropkami zamienionymi na myślniki + `.sslip.io`, np. `51-75-10-20.sslip.io`.
+Placeholders used below:
+- `IP` — public server IP address,
+- `HOST` — HTTPS hostname (`<IP with dashes>.sslip.io`, e.g. `139-99-100-8.sslip.io`).
 
-## 1. Serwer
+---
 
-Serwer VPS z Ubuntu 24.04 LTS, klucz SSH dodany przy zamówieniu.
+## Automatic Deployment via Jenkins (Current Production Flow)
 
+On merge to `main`, Jenkins builds the API image tagged with the commit short SHA, pushes it to the Nexus Docker registry (over Caddy HTTPS), updates the `api` Deployment in k3s, and runs a smoke test on `/hello`.
+
+### One-Time CD Setup (Already Configured)
+1. **Nexus (CI VM):** hosted Docker repo `docker-hosted` (HTTP `8083`, anonymous disabled, *Disable redeploy*), *Docker Bearer Token Realm*, roles `docker-push` (assigned to `jenkins`) and `docker-pull` (assigned to `k3s-pull`).
+2. **Caddy (CI VM):** `docker compose -f caddy/compose.yaml up -d`. Azure firewall: port `443` for OVH VPS & CI VM only, port `80` for Let's Encrypt.
+3. **k3s registry auth (OVH VPS):** configure `k3s-pull` credentials for `plomba-dev.austriaeast.cloudapp.azure.com` in `/etc/rancher/k3s/registries.yaml` (`chmod 600`), then `sudo systemctl restart k3s`.
+4. **Jenkins RBAC account (OVH VPS):** `kubectl apply -f 50-jenkins-deployer.yaml` and `sudo ufw allow from <CI VM IP> to any port 6443 proto tcp`. Build kubeconfig from `jenkins-deployer-token` secret (never commit to Git).
+5. **Jenkins (CI VM):** set `DOCKER_GID`, `REGISTRY_HOST`, and `K3S_KUBECONFIG_B64` in `jenkins-ci/.env` (see `jenkins-ci/env.example`), then `docker compose up -d --build`.
+
+Manual rollback:
+```bash
+kubectl -n plomba rollout undo deployment/api
+```
+
+---
+
+## Initial Server Provisioning (From Scratch)
+
+### 1. Server Hardening (Ubuntu 24.04 LTS)
 ```bash
 ssh ubuntu@IP
 sudo apt update && sudo apt -y upgrade
@@ -19,103 +38,68 @@ sudo apt -y install fail2ban
 sudo ufw allow OpenSSH
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
-sudo ufw allow from 10.42.0.0/16 to any   # sieć podów k3s
-sudo ufw allow from 10.43.0.0/16 to any   # sieć usług k3s
+sudo ufw allow from 10.42.0.0/16 to any   # k3s pod CIDR
+sudo ufw allow from 10.43.0.0/16 to any   # k3s service CIDR
 sudo ufw enable
 ```
+Verify `PasswordAuthentication no` in `/etc/ssh/sshd_config` (and `/etc/ssh/sshd_config.d/`).
 
-Sprawdź, że logowanie hasłem przez SSH jest wyłączone: w `/etc/ssh/sshd_config` (i plikach w `/etc/ssh/sshd_config.d/`) ma być `PasswordAuthentication no`.
-
-## 2. k3s
-
+### 2. Install k3s
 ```bash
 curl -sfL https://get.k3s.io | sh -
-sudo kubectl get nodes        # węzeł ma status Ready
+sudo kubectl get nodes        # status should be Ready
 ```
 
-## 3. Obraz API (na swoim komputerze, w katalogu PLOMBA/plomba)
-
-```bash
-./mvnw -DskipTests package
-TAG=$(git rev-parse --short HEAD)
-docker buildx build --platform linux/amd64 -t plomba-api:$TAG --load .
-docker save plomba-api:$TAG | ssh ubuntu@IP 'sudo k3s ctr images import -'
-echo $TAG                     # zapamiętaj tag
-```
-
-`--platform linux/amd64` jest potrzebne na Macu z procesorem Apple, bo serwer ma procesor x86.
-
-## 4. Baza i API
-
-Skopiuj manifesty na serwer (z katalogu głównego repozytorium):
-
-```bash
-scp -r k8s ubuntu@IP:~/
-```
-
-Na serwerze:
-
+### 3. Deploy Database & API Manifests
+Copy manifests from repo root: `scp -r k8s ubuntu@IP:~/`. On the server:
 ```bash
 cd ~/k8s
 sudo kubectl apply -f 00-namespace.yaml
 
-# Sekrety tylko na serwerze, nigdy w repozytorium
+# Secrets live only on the server, never in Git
 sudo kubectl -n plomba create secret generic plomba-secrets \
   --from-literal=DB_PASSWORD="$(openssl rand -base64 24)" \
   --from-literal=JWT_SECRET="$(openssl rand -base64 48)"
 
 sudo kubectl apply -f 10-postgres.yaml
-sed -i "s/plomba-api:TAG/plomba-api:<tag z kroku 3>/" 20-api.yaml
+sed -i "s/plomba-api:TAG/plomba-api:<commit-sha>/" 20-api.yaml
 sudo kubectl apply -f 20-api.yaml
 sudo kubectl apply -f 40-network-policy.yaml
 
-sudo kubectl -n plomba get pods            # postgres-0 i dwa pody api: Running, READY 1/1
-sudo kubectl -n plomba logs deploy/api     # logi API
+sudo kubectl -n plomba get pods
+sudo kubectl -n plomba logs deploy/api
 ```
 
-## 5. HTTPS (cert-manager + Let's Encrypt)
-
+### 4. HTTPS (`cert-manager` + Let's Encrypt)
 ```bash
 sudo kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.21.3/cert-manager.yaml
-sudo kubectl -n cert-manager get pods      # poczekaj, aż wszystkie będą Running
+sudo kubectl -n cert-manager get pods
 
-sed -i "s/EMAIL/twoj@email.pl/; s/HOST/51-75-10-20.sslip.io/g" 30-ingress.yaml
+sed -i "s/EMAIL/your@email.com/; s/HOST/139-99-100-8.sslip.io/g" 30-ingress.yaml
 sudo kubectl apply -f 30-ingress.yaml
-sudo kubectl -n plomba get certificate     # READY = True po ok. minucie
+sudo kubectl -n plomba get certificate     # READY = True after ~1 min
 ```
 
-## 6. Sprawdzenie
-
+### 5. Verification
 ```bash
 curl https://HOST/hello
 curl -i -X POST https://HOST/api/auth/google \
-  -H 'Content-Type: application/json' -d '{"idToken":"zly-token"}'
-# oczekiwane: 401 z "code":"INVALID_GOOGLE_TOKEN" – API, bezpieczeństwo i baza działają
+  -H 'Content-Type: application/json' -d '{"idToken":"bad-token"}'
+# Expected: 401 with "code":"INVALID_GOOGLE_TOKEN"
 curl -i https://HOST/api/me
-# oczekiwane: 401 z "code":"AUTHENTICATION_REQUIRED"
+# Expected: 401 with "code":"AUTHENTICATION_REQUIRED"
 ```
 
-## Kolejne wdrożenie
-
-Zbuduj i wgraj nowy obraz jak w kroku 3, a potem na serwerze:
-
+### Manual Image Deploy (Emergency Fallback)
+From `PLOMBA/plomba/` (use `--platform linux/amd64` on Apple Silicon):
 ```bash
-sudo kubectl -n plomba set image deployment/api api=plomba-api:<nowy tag>
+./mvnw -DskipTests package
+TAG=$(git rev-parse --short HEAD)
+docker buildx build --platform linux/amd64 -t plomba-api:$TAG --load .
+docker save plomba-api:$TAG | ssh ubuntu@IP 'sudo k3s ctr images import -'
+```
+On the server:
+```bash
+sudo kubectl -n plomba set image deployment/api api=plomba-api:<TAG>
 sudo kubectl -n plomba rollout status deployment/api
 ```
-
-Kopie API są podmieniane po kolei, bez przerwy w działaniu. Powrót do poprzedniej wersji: `sudo kubectl -n plomba rollout undo deployment/api`.
-
-## Automatyczne wdrożenie z Jenkinsa
-
-Po merge do `main` Jenkins buduje obraz, wysyła go do rejestru Dockera w Nexusie (przez Caddy, HTTPS), podmienia obraz w Deployment `api` i sprawdza `/hello`.
-
-Jednorazowa konfiguracja:
-
-1. **Nexus** (maszyna CI): repozytorium `docker-hosted` (docker hosted, HTTP 8083, bez dostępu anonimowego, Disable redeploy), realm *Docker Bearer Token Realm*, role `docker-push` (`nx-repository-view-docker-docker-hosted-*`) i `docker-pull` (`…-browse`, `…-read`), użytkownik `jenkins` z rolą `docker-push`, użytkownik `k3s-pull` z rolą `docker-pull`.
-2. **Caddy** (maszyna CI): `docker compose -f caddy/compose.yaml up -d`. Zapora Azure: 443 tylko dla serwera OVH i maszyny CI, 80 dla Let's Encrypt.
-3. **k3s – logowanie do rejestru** (serwer OVH): w `/etc/rancher/k3s/registries.yaml` login `k3s-pull` dla rejestru `plomba-dev.austriaeast.cloudapp.azure.com` ([K3s – Private Registry](https://docs.k3s.io/installation/private-registry)), `chmod 600`, potem `sudo systemctl restart k3s`.
-4. **Konto Jenkinsa w k3s** (serwer OVH): `kubectl apply -f 50-jenkins-deployer.yaml` i `sudo ufw allow from <IP maszyny CI> to any port 6443 proto tcp`. Kubeconfig dla Jenkinsa: token i `ca.crt` z sekretu `jenkins-deployer-token`, serwer `https://139.99.100.8:6443` - nie trafia do repozytorium.
-5. **Jenkins** (maszyna CI): w `jenkins-ci/.env` ustaw `DOCKER_GID`, `REGISTRY_HOST`, `K3S_KUBECONFIG_B64` (wzór w `env.example`), potem `docker compose up -d --build` w `jenkins-ci/`.
-
-Ręczne wycofanie wersji: `kubectl -n plomba rollout undo deployment/api`.

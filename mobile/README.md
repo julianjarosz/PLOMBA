@@ -1,49 +1,47 @@
-# Plomba – aplikacja mobilna (Expo / React Native)
+# Plomba – Mobile App (Expo / React Native)
 
-Ekran logowania przez Google → backend (`POST /api/auth/google`) → ekran powitalny z danymi z `GET /api/me`.
+Google Sign-In screen → backend (`POST /api/auth/google`) → home screen populated from `GET /api/me`.
 
-## Struktura
+## Structure
 
-```
-App.tsx                     # SafeArea + AuthProvider, wybór ekranu
+```text
+App.tsx                     # SafeArea + AuthProvider, screen switch
 src/
-  config.ts                 # zmienne EXPO_PUBLIC_*
-  theme.ts                  # kolory z Figmy
-  api/client.ts             # wywołania API, odświeżanie tokenów, błędy problem+json
-  auth/tokenStore.ts        # access token w pamięci, refresh token w SecureStore
-  auth/googleSignIn.ts      # natywne logowanie Google (iOS/Android)
-  auth/googleSignIn.web.ts  # zaślepka dla podglądu w przeglądarce
-  auth/AuthContext.tsx      # stan sesji
-  assets/panorama.ts        # panorama Warszawy (SVG z Figmy)
+  config.ts                 # EXPO_PUBLIC_* environment variables
+  theme.ts                  # Design tokens from Figma
+  api/client.ts             # API client, token refresh, RFC 9457 problem+json errors
+  auth/tokenStore.ts        # Access token in memory, refresh token in SecureStore
+  auth/googleSignIn.ts      # Native Google Sign-In (iOS/Android)
+  auth/googleSignIn.web.ts  # Stub for web UI preview
+  auth/AuthContext.tsx      # Session state
+  assets/panorama.ts        # Warsaw skyline SVG
   components/GoogleButton.tsx
   screens/LoginScreen.tsx
   screens/HomeScreen.tsx
-__tests__/client.test.ts    # testy klienta API
+__tests__/client.test.ts    # API client unit tests
 ```
 
-## Uruchomienie
+## Running Locally
 
 ```bash
 cd mobile
 npm install
-cp .env.example .env        # uzupełnij wartości
-npm test                    # testy
+cp .env.example .env        # fill in values
+npm test                    # run tests
 npm run typecheck
-npx expo start --web        # podgląd UI w przeglądarce (bez logowania Google)
+npx expo start --web        # UI preview in browser (without Google Sign-In)
 ```
 
-Logowanie Google działa tylko w buildzie deweloperskim (nie w Expo Go):
+Native Google Sign-In requires a development build (not Expo Go):
 
 ```bash
-npx expo run:ios            # wymaga Xcode
-npx expo run:android        # wymaga Android Studio
+npx expo run:ios            # requires Xcode
+npx expo run:android        # requires Android Studio
 ```
 
-## Konfiguracja Google Cloud
+## Google Cloud Configuration
 
-1. Google Cloud Console → APIs & Services → OAuth consent screen (tryb testowy, dodaj testerów).
-2. Credentials → utwórz **Web client** → jego ID wpisz w `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
-   To samo ID musi akceptować backend (`PLOMBA_AUTH_GOOGLE_CLIENT_IDS`), bo token ma `aud` = web client.
-3. Credentials → utwórz **iOS client** z bundle ID `pl.warszawa.plomba` →
-   ID wpisz w `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, a „iOS URL scheme” w `EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME`.
-4. Na telefonie fizycznym `EXPO_PUBLIC_API_URL` nie może być `localhost` – podaj adres serwera lub IP komputera w sieci.
+1. Google Cloud Console → **APIs & Services → OAuth consent screen** (Testing mode; add test users).
+2. **Credentials** → create a **Web client** → set its ID in `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and on the backend (`PLOMBA_AUTH_GOOGLE_CLIENT_IDS`), because the ID token `aud` matches the web client.
+3. **Credentials** → create an **iOS client** with bundle ID `pl.warszawa.plomba` → set its ID in `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` and its URL scheme in `EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME`.
+4. On a physical phone, `EXPO_PUBLIC_API_URL` cannot be `localhost` — use the production URL or your computer's LAN IP.
