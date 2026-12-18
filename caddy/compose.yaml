@@ -1,0 +1,27 @@
+# reverse proxy z HTTPS przed rejestrem Dockera w Nexus bo Nexus ma localhost na VM
+name: plomba-registry
+
+services:
+  caddy:
+    image: caddy:2.10.2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      REGISTRY_HOST: plomba-dev.austriaeast.cloudapp.azure.com
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - plomba-ci
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  plomba-ci:
+    external: true
+    name: plomba-ci

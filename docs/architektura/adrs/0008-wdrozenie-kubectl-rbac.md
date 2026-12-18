@@ -6,6 +6,8 @@ Date: 2026-12-17
 
 Accepted
 
+Uzupełniony przez [10. Rejestr Dockera w Nexusie wystawiony przez Caddy z HTTPS](0010-rejestr-dockera-przez-caddy.md)
+
 ## Context
 
 Po zbudowaniu i przetestowaniu nowej wersji pipeline ma ją wdrożyć na klaster k3s na serwerze produkcyjnym (zob. ADR 6). Jenkins działa na innej maszynie (Azure).

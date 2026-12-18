@@ -6,6 +6,8 @@ Date: 2026-12-17
 
 Accepted
 
+Uzupełniony przez [10. Rejestr Dockera w Nexusie wystawiony przez Caddy z HTTPS](0010-rejestr-dockera-przez-caddy.md)
+
 ## Context
 
 Kubernetes uruchamia obrazy Dockera, które pobiera z rejestru ([Kubernetes – Images](https://kubernetes.io/docs/concepts/containers/images/)). Obrazy API, Serwisu zdjęć i Serwisu AI trzeba gdzieś budować i przechowywać.
