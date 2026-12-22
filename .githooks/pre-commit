@@ -22,6 +22,9 @@ if ! git diff --quiet -- "${files[@]}"; then
 fi
 
 selection=$(IFS=,; echo "${patterns[*]}")
+# Homebrew's JDK is not on PATH, and `java` can point to another version.
+. scripts/dev/lib.sh
+if java_home="$(find_java_home)"; then export JAVA_HOME="$java_home"; fi
 if ! (cd PLOMBA/plomba && sh mvnw -B -ntp spotless:apply "-DspotlessFiles=$selection"); then
     echo "Commit zatrzymany: formatter nie zakończył się poprawnie. Sprawdź błąd powyżej i JDK." >&2
     exit 1

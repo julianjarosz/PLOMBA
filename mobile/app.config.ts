@@ -12,7 +12,8 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'light',
   ios: {
     supportsTablet: false,
-    bundleIdentifier: 'pl.warszawa.plomba',
+    // Apple przypisuje identyfikator do jednego konta, więc druga osoba potrzebuje własnego.
+    bundleIdentifier: process.env.PLOMBA_IOS_BUNDLE_ID || 'pl.warszawa.plomba',
   },
   android: {
     package: 'pl.warszawa.plomba',
