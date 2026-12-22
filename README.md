@@ -33,16 +33,50 @@ Urban issue reporting and artistic revitalization platform for Warsaw.
 | `docs/architecture/` | Structurizr C4 model (`workspace.dsl`), requirements, and ADRs |
 | `k8s/` | k3s production manifests & RBAC ([deploy guide](k8s/README.md)) |
 | `jenkins-ci/`, `nexus/`, `caddy/` | CI/CD stack on Azure VM ([setup](docs/CI-SERVER-SETUP.md)) |
+| `justfile`, `scripts/dev/` | Local development commands |
 | `.githooks/` | Shared Git hooks (Java Spotless formatting + commit message checks) |
 
 ## First-Time Setup
 
-Requirements: **JDK 25**, **Docker + Docker Compose**, **Node.js** (for mobile), **Bash/Zsh** (or Git Bash on Windows).
+**macOS:** install **Docker** (and start it) and [**just**](https://just.systems) with `brew install just`. For the iOS app also install **Xcode**. `just install` adds JDK 25, Node.js and CocoaPods with Homebrew.
 
-After cloning, enable shared Git hooks and match your Git email to your Jira account (required for `#time` Smart Commits):
+**Windows:** install the tools below, start Docker Desktop, then run every command in **Git Bash**. Clone to a short path such as `C:/dev/plomba`, because Android builds can exceed the Windows path limit. If you cloned the repository before `.gitattributes` set LF line endings, clone it again.
 
 ```bash
-git config core.hooksPath .githooks
+winget install Git.Git Casey.Just Docker.DockerDesktop EclipseAdoptium.Temurin.25.JDK OpenJS.NodeJS.LTS Google.AndroidStudio
+```
+
+**Everyone, after cloning:**
+
+```bash
+just install    # tools, dependencies, Git hooks, local .env files
+just dev        # database + API on http://localhost:8080
+just ios        # mobile app in the iOS simulator (second terminal)
+just phone      # mobile app on a phone connected by cable (second terminal)
+```
+
+Run `just` for all commands and `just doctor` to see what is missing. To call the API without Google sign-in, use a local test user:
+
+```bash
+curl -H "Authorization: Bearer $(just token)" http://localhost:8080/api/me
+```
+
+### Running on a phone
+
+`just phone` detects the device. To choose it yourself, use `just phone ios` or `just phone android`. Expo Go does not work with this project.
+
+| | iPhone (needs a Mac) | Android (macOS, Windows, Linux) |
+|---|---|---|
+| Computer | Xcode > Settings > Accounts: add your Apple ID and create an Apple Development certificate | Install Android Studio and open it once to download the SDK |
+| Phone | Turn on Settings > Privacy & Security > Developer Mode | Turn on Developer options > USB debugging and accept the computer |
+| Network | Phone and Mac on the same Wi-Fi | None, the API goes through the cable |
+
+- **Apple says `pl.warszawa.plomba` is not available:** another Apple account already registered it. Set your own `PLOMBA_IOS_BUNDLE_ID` in `mobile/.env`, e.g. `pl.warszawa.plomba.anna`. Google sign-in may then need its own iOS client.
+- **Google sign-in on Android** needs an Android client in Google Cloud, see [mobile/README.md](mobile/README.md#google-cloud-configuration).
+
+Match your Git email to your Jira account (required for `#time` Smart Commits):
+
+```bash
 git config user.email "your-jira-email@example.com"
 ```
 
