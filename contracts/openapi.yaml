@@ -11,6 +11,8 @@ servers:
   - url: http://10.0.2.2:8080
     description: Local backend from the Android emulator
 tags:
+  - name: reports
+    description: Urban issue reports
   - name: auth
     description: Google sign-in and session tokens
   - name: users
@@ -19,6 +21,80 @@ security:
   - bearerAuth: []
 
 paths:
+  /api/reports:
+    get:
+      tags: [reports]
+      operationId: listReports
+      summary: List all reports, newest first
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Reports ordered by createdAt descending, then id descending. Pages beyond the end have empty content.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '400':
+          $ref: '#/components/responses/InvalidReportRequest'
+        '401':
+          $ref: '#/components/responses/ReportUnauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/reports/{id}:
+    get:
+      tags: [reports]
+      operationId: getReport
+      summary: Get a report by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Report details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          $ref: '#/components/responses/InvalidReportRequest'
+        '401':
+          $ref: '#/components/responses/ReportUnauthorized'
+        '404':
+          description: Report not found (REPORT_NOT_FOUND)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/me/reports:
+    get:
+      tags: [reports]
+      operationId: listMyReports
+      summary: List reports by the signed-in user, newest first
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Reports ordered by createdAt descending, then id descending. Pages beyond the end have empty content.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '400':
+          $ref: '#/components/responses/InvalidReportRequest'
+        '401':
+          $ref: '#/components/responses/ReportUnauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
   /api/auth/google:
     post:
       tags: [auth]
@@ -141,6 +217,16 @@ paths:
           $ref: '#/components/responses/InternalError'
 
 components:
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, format: int32, minimum: 0, default: 0 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
   securitySchemes:
     bearerAuth:
       type: http
@@ -154,6 +240,39 @@ components:
       example: Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt"
 
   schemas:
+    ReportPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Report'
+        page: { type: integer, minimum: 0 }
+        size: { type: integer, minimum: 1, maximum: 100 }
+        totalElements: { type: integer, format: int64, minimum: 0 }
+        totalPages: { type: integer, format: int64, minimum: 0 }
+
+    Report:
+      type: object
+      required: [id, authorId, description, latitude, longitude, district, status, createdAt, updatedAt, photoKeys]
+      properties:
+        id: { type: string, format: uuid }
+        authorId: { type: string, format: uuid }
+        description: { type: string }
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+        district: { type: [string, 'null'] }
+        status:
+          type: string
+          enum: [PUBLISHED, OPEN_FOR_PROPOSALS, REJECTED, AWAITING_REALIZATION, AWAITING_VERIFICATION, COMPLETED]
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        photoKeys:
+          type: array
+          description: Storage object keys of report photos in upload order
+          items: { type: string }
+
     GoogleLoginRequest:
       type: object
       required: [idToken]
@@ -209,6 +328,8 @@ components:
       type: string
       enum:
         - TOKEN_REQUIRED
+        - INVALID_PAGINATION
+        - REPORT_NOT_FOUND
         - INVALID_GOOGLE_TOKEN
         - INVALID_REFRESH_TOKEN
         - REFRESH_TOKEN_EXPIRED
@@ -242,6 +363,18 @@ components:
           $ref: '#/components/schemas/ErrorCode'
 
   responses:
+    InvalidReportRequest:
+      description: Invalid UUID or number (BAD_REQUEST) or pagination outside allowed bounds (INVALID_PAGINATION)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ReportUnauthorized:
+      description: Missing or invalid access token, or unknown current user for personal reports
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     BadRequest:
       description: Missing token or malformed request body
       content:
