@@ -16,7 +16,7 @@ import pl.warszawa.plomba.user.AppUser;
 public class Report {
   @Id @GeneratedValue private UUID id;
 
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "author_id")
   private AppUser author;
 

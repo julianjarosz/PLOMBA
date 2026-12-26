@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 
 CREATE TABLE reports (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    author_id UUID NOT NULL REFERENCES users(id),
+    author_id UUID REFERENCES users(id) ON DELETE SET NULL,
     description TEXT NOT NULL CHECK (btrim(description) <> ''),
     -- WGS84: longitude first, latitude second. ST_DWithin uses metres.
     location geography(Point, 4326) NOT NULL CHECK (NOT ST_IsEmpty(location::geometry)),
@@ -30,7 +30,7 @@ CREATE INDEX idx_report_photos_report ON report_photos (report_id);
 CREATE TABLE proposals (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     report_id UUID NOT NULL REFERENCES reports(id),
-    author_id UUID NOT NULL REFERENCES users(id),
+    author_id UUID REFERENCES users(id) ON DELETE SET NULL,
     title TEXT NOT NULL CHECK (btrim(title) <> ''),
     description TEXT NOT NULL CHECK (btrim(description) <> ''),
     status TEXT NOT NULL DEFAULT 'PENDING'
@@ -102,7 +102,7 @@ CREATE TRIGGER proposals_check_status BEFORE UPDATE OF status ON proposals
 
 CREATE TABLE decisions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    decided_by UUID NOT NULL REFERENCES users(id),
+    decided_by UUID REFERENCES users(id) ON DELETE SET NULL,
     report_id UUID REFERENCES reports(id),
     proposal_id UUID REFERENCES proposals(id),
     outcome TEXT NOT NULL CHECK (outcome IN ('APPROVED', 'REJECTED')),

@@ -60,6 +60,36 @@ class ReportPostgisTests {
     assertEquals("wall.jpg", saved.getPhotos().getFirst().getObjectKey());
   }
 
+  @Test
+  void deletingAccountPreservesRecordsWithoutAuthor() throws Exception {
+    var user = users.saveAndFlush(new AppUser("removed", "removed@example.org", "Removed")).getId();
+    var report = insert(user, "Wall", 0);
+    db.update(
+        "INSERT INTO proposals(report_id, author_id, title, description) VALUES (?, ?, 'Idea', 'Paint')",
+        report,
+        user);
+    db.update(
+        "INSERT INTO decisions(report_id, decided_by, outcome) VALUES (?, ?, 'APPROVED')",
+        report,
+        user);
+    db.update("DELETE FROM users WHERE id = ?", user);
+    assertEquals(
+        1,
+        db.queryForObject(
+            "SELECT count(*) FROM proposals WHERE report_id = ? AND author_id IS NULL",
+            Integer.class,
+            report));
+    assertEquals(
+        1,
+        db.queryForObject(
+            "SELECT count(*) FROM decisions WHERE report_id = ? AND decided_by IS NULL",
+            Integer.class,
+            report));
+    mvc.perform(get("/api/reports/{id}", report).with(jwt()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.authorId").isEmpty());
+  }
+
   private UUID insert(UUID author, String description, int daysAgo) {
     return db.queryForObject(
         """
