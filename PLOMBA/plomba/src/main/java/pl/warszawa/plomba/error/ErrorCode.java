@@ -15,6 +15,16 @@ public enum ErrorCode {
   INVALID_ACCESS_TOKEN(HttpStatus.UNAUTHORIZED, "Access token is invalid or expired"),
   USER_NOT_FOUND(HttpStatus.UNAUTHORIZED, "User no longer exists"),
   ACCESS_DENIED(HttpStatus.FORBIDDEN, "Access denied"),
+  ROLE_REQUEST_INVALID(
+      HttpStatus.BAD_REQUEST,
+      "requestedRole is required and reason must be at most 1000 characters"),
+  ROLE_ALREADY_ASSIGNED(HttpStatus.CONFLICT, "User already has the requested role"),
+  ROLE_REQUEST_ALREADY_PENDING(
+      HttpStatus.CONFLICT, "User already has a pending role change request"),
+  ROLE_REQUEST_NOT_FOUND(HttpStatus.NOT_FOUND, "Role change request not found"),
+  ROLE_REQUEST_ALREADY_DECIDED(HttpStatus.CONFLICT, "Role change request has already been decided"),
+  CANNOT_DECIDE_OWN_REQUEST(
+      HttpStatus.FORBIDDEN, "Admins cannot decide their own role change requests"),
   INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error");
 
   private final HttpStatus status;

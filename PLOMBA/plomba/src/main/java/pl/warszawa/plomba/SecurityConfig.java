@@ -26,6 +26,8 @@ public class SecurityConfig {
             auth ->
                 auth.requestMatchers("/hello", "/api/auth/**", "/error")
                     .permitAll()
+                    .requestMatchers("/api/admin/**")
+                    .hasRole("ADMIN")
                     .anyRequest()
                     .authenticated())
         .oauth2ResourceServer(
