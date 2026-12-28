@@ -17,6 +17,10 @@ tags:
     description: Google sign-in and session tokens
   - name: users
     description: Signed-in user
+  - name: role-requests
+    description: Requests to change the signed-in user's role
+  - name: admin
+    description: Admin-only operations
 security:
   - bearerAuth: []
 
@@ -216,6 +220,145 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+  /api/role-requests:
+    post:
+      tags: [role-requests]
+      operationId: createRoleChangeRequest
+      summary: Ask an admin to change your role
+      description: Users start as CITIZEN. Only one PENDING request per user is allowed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoleChangeRequest'
+      responses:
+        '201':
+          description: Request created with status PENDING
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleChangeRequest'
+        '400':
+          description: Missing requestedRole or reason over 1000 characters (ROLE_REQUEST_INVALID), or malformed body (BAD_REQUEST)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/RoleRequestUnauthorized'
+        '409':
+          description: User already has this role (ROLE_ALREADY_ASSIGNED) or a pending request (ROLE_REQUEST_ALREADY_PENDING)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/role-requests/me:
+    get:
+      tags: [role-requests]
+      operationId: listMyRoleChangeRequests
+      summary: List your role change requests, newest first
+      responses:
+        '200':
+          description: Your requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleChangeRequest'
+        '401':
+          $ref: '#/components/responses/RoleRequestUnauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/role-requests:
+    get:
+      tags: [admin]
+      operationId: listRoleChangeRequests
+      summary: List role change requests by status, oldest first (ADMIN only)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/RoleChangeRequestStatus'
+          description: Defaults to PENDING
+      responses:
+        '200':
+          description: Requests with the given status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleChangeRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/RoleRequestUnauthorized'
+        '403':
+          $ref: '#/components/responses/RoleRequestForbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/role-requests/{id}/approve:
+    post:
+      tags: [admin]
+      operationId: approveRoleChangeRequest
+      summary: Approve a pending request and change the user's role (ADMIN only)
+      description: The new role reaches the user's access token on the next /api/auth/refresh.
+      parameters:
+        - $ref: '#/components/parameters/RoleRequestId'
+      responses:
+        '200':
+          description: Request approved, user role changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleChangeRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/RoleRequestUnauthorized'
+        '403':
+          $ref: '#/components/responses/RoleRequestForbidden'
+        '404':
+          $ref: '#/components/responses/RoleRequestNotFound'
+        '409':
+          $ref: '#/components/responses/RoleRequestAlreadyDecided'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/role-requests/{id}/reject:
+    post:
+      tags: [admin]
+      operationId: rejectRoleChangeRequest
+      summary: Reject a pending request (ADMIN only)
+      parameters:
+        - $ref: '#/components/parameters/RoleRequestId'
+      responses:
+        '200':
+          description: Request rejected, user role unchanged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleChangeRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/RoleRequestUnauthorized'
+        '403':
+          $ref: '#/components/responses/RoleRequestForbidden'
+        '404':
+          $ref: '#/components/responses/RoleRequestNotFound'
+        '409':
+          $ref: '#/components/responses/RoleRequestAlreadyDecided'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
 components:
   parameters:
     Page:
@@ -226,6 +369,11 @@ components:
       name: size
       in: query
       schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    RoleRequestId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
 
   securitySchemes:
     bearerAuth:
@@ -324,6 +472,42 @@ components:
       type: string
       enum: [CITIZEN, MANAGER, ADMIN]
 
+    CreateRoleChangeRequest:
+      type: object
+      required: [requestedRole]
+      properties:
+        requestedRole:
+          $ref: '#/components/schemas/Role'
+        reason:
+          type: [string, 'null']
+          maxLength: 1000
+
+    RoleChangeRequestStatus:
+      type: string
+      enum: [PENDING, APPROVED, REJECTED]
+
+    RoleChangeRequest:
+      type: object
+      required: [id, userId, userEmail, userName, currentRole, requestedRole, reason, status, createdAt, decidedBy, decidedAt]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        userEmail: { type: string, format: email }
+        userName: { type: [string, 'null'] }
+        currentRole:
+          $ref: '#/components/schemas/Role'
+        requestedRole:
+          $ref: '#/components/schemas/Role'
+        reason: { type: [string, 'null'] }
+        status:
+          $ref: '#/components/schemas/RoleChangeRequestStatus'
+        createdAt: { type: string, format: date-time }
+        decidedBy:
+          type: [string, 'null']
+          format: uuid
+          description: ID of the admin who decided; null while PENDING
+        decidedAt: { type: [string, 'null'], format: date-time }
+
     ErrorCode:
       type: string
       enum:
@@ -341,6 +525,12 @@ components:
         - BAD_REQUEST
         - NOT_FOUND
         - METHOD_NOT_ALLOWED
+        - ROLE_REQUEST_INVALID
+        - ROLE_ALREADY_ASSIGNED
+        - ROLE_REQUEST_ALREADY_PENDING
+        - ROLE_REQUEST_NOT_FOUND
+        - ROLE_REQUEST_ALREADY_DECIDED
+        - CANNOT_DECIDE_OWN_REQUEST
 
     Problem:
       type: object
@@ -395,6 +585,30 @@ components:
           examples:
             INTERNAL_ERROR:
               $ref: '#/components/examples/InternalError'
+    RoleRequestUnauthorized:
+      description: Missing or invalid access token (AUTHENTICATION_REQUIRED, INVALID_ACCESS_TOKEN) or the user no longer exists (USER_NOT_FOUND)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    RoleRequestForbidden:
+      description: Caller is not an admin (ACCESS_DENIED) or tries to decide their own request (CANNOT_DECIDE_OWN_REQUEST)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    RoleRequestNotFound:
+      description: Role change request not found (ROLE_REQUEST_NOT_FOUND)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    RoleRequestAlreadyDecided:
+      description: Request was already approved or rejected (ROLE_REQUEST_ALREADY_DECIDED)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
 
   examples:
     TokenRequired:
