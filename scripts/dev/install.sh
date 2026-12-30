@@ -52,6 +52,9 @@ fi
 info "Installing mobile packages"
 (cd "$MOBILE" && npm ci --no-audit --no-fund)
 
+info "Installing web panel packages"
+(cd "$WEB" && npm ci --no-audit --no-fund)
+
 info "Downloading backend dependencies and compiling"
 "$ROOT/scripts/dev/mvn.sh" -q test-compile
 

@@ -15,6 +15,9 @@ if node_ok && has npm; then ok "Node $(node -v)"; else need "Node.js 22.13+, 24.
 if [ -d "$MOBILE/node_modules" ]; then ok "npm packages"; else need "npm packages"; fi
 if [ -f "$MOBILE/.env" ]; then ok "mobile/.env"; else need "mobile/.env"; fi
 
+echo "Web panel"
+if [ -d "$WEB/node_modules" ]; then ok "npm packages"; else need "npm packages"; fi
+
 if is_mac; then
   echo "iOS simulator (optional)"
   if xcodebuild -version >/dev/null 2>&1; then ok "Xcode"; else missing "Xcode (App Store)"; fi

@@ -12,7 +12,7 @@ Urban issue reporting and artistic revitalization platform for Warsaw.
 
 * **Backend:** Java 25, Spring Boot, PostgreSQL + PostGIS, Flyway, OpenAPI 3.1
 * **Mobile (Citizen):** React Native (Expo), TypeScript
-* **Web (Admin / Manager):** React, TypeScript *(planned — Milestone 1)*
+* **Web (Admin / Manager):** React, TypeScript, Vite
 * **Async & AI:** RabbitMQ, MinIO (S3), Python FastAPI *(planned — Milestone 2)*
 * **CI/CD & Prod:** Jenkins + Nexus + Caddy (Azure VM) → k3s Kubernetes (OVH VPS)
 
@@ -29,6 +29,7 @@ Urban issue reporting and artistic revitalization platform for Warsaw.
 | :--- | :--- |
 | `PLOMBA/plomba/` | Spring Boot API, Flyway migrations, Dockerfile |
 | `mobile/` | Expo / React Native mobile app ([setup](mobile/README.md)) |
+| `web/` | React panel for administrators and space managers ([setup](web/README.md)) |
 | `contracts/` | OpenAPI 3.1 specification |
 | `docs/architecture/` | Structurizr C4 model (`workspace.dsl`), requirements, and ADRs |
 | `k8s/` | k3s production manifests & RBAC ([deploy guide](k8s/README.md)) |
@@ -51,6 +52,7 @@ winget install Git.Git Casey.Just Docker.DockerDesktop EclipseAdoptium.Temurin.2
 ```bash
 just install    # tools, dependencies, Git hooks, local .env files
 just dev        # database + API on http://localhost:8080
+just panel      # admin and manager web panel on http://localhost:5173 (second terminal)
 just ios        # mobile app in the iOS simulator (second terminal)
 just phone      # mobile app on a phone connected by cable (second terminal)
 ```
@@ -83,6 +85,7 @@ git config user.email "your-jira-email@example.com"
 ## Guides
 
 * **Daily Development, Jira & Git Workflow:** [`DAILY-WORKFLOW.md`](DAILY-WORKFLOW.md)
+* **Web Panel Setup:** [`web/README.md`](web/README.md)
 * **Mobile App Setup:** [`mobile/README.md`](mobile/README.md)
 * **Production k3s Deployment:** [`k8s/README.md`](k8s/README.md)
 * **Azure CI/CD Server Provisioning (admin):** [`docs/CI-SERVER-SETUP.md`](docs/CI-SERVER-SETUP.md)
