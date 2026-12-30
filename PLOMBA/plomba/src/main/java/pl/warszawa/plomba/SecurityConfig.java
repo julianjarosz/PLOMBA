@@ -3,6 +3,7 @@ package pl.warszawa.plomba;
 import javax.crypto.SecretKey;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -26,6 +27,8 @@ public class SecurityConfig {
             auth ->
                 auth.requestMatchers("/hello", "/api/auth/**", "/error")
                     .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/reports/*/proposals")
+                    .hasRole("CITIZEN")
                     .anyRequest()
                     .authenticated())
         .oauth2ResourceServer(

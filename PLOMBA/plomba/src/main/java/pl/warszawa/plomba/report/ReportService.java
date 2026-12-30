@@ -5,6 +5,7 @@ import java.util.UUID;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.PrecisionModel;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -45,26 +46,35 @@ public class ReportService {
   }
 
   public PageResponse<ReportResponse> list(
-      Optional<UUID> author, boolean admin, int page, int size) {
+      Optional<ReportStatus> status, boolean admin, int page, int size) {
+    var request = pageRequest(page, size);
+    if (status.isEmpty()) {
+      return response(
+          admin
+              ? reports.findAll(request)
+              : reports.findByStatusNot(ReportStatus.REJECTED, request));
+    }
+    if (status.get() == ReportStatus.REJECTED && !admin) return response(Page.empty(request));
+    return response(reports.findByStatus(status.get(), request));
+  }
+
+  public PageResponse<ReportResponse> listByAuthor(UUID author, int page, int size) {
+    var request = pageRequest(page, size);
+    if (!users.existsById(author)) throw new ApiException(ErrorCode.USER_NOT_FOUND);
+    return response(reports.findByAuthorId(author, request));
+  }
+
+  private static PageRequest pageRequest(int page, int size) {
     if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE)
       throw new ApiException(ErrorCode.INVALID_PAGINATION);
-    var request = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
-    var result =
-        author
-            .map(
-                id -> {
-                  if (!users.existsById(id)) throw new ApiException(ErrorCode.USER_NOT_FOUND);
-                  return reports.findByAuthorId(id, request);
-                })
-            .orElseGet(
-                () ->
-                    admin
-                        ? reports.findAll(request)
-                        : reports.findByStatusNot(ReportStatus.REJECTED, request));
+    return PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
+  }
+
+  private static PageResponse<ReportResponse> response(Page<Report> result) {
     return new PageResponse<>(
         result.map(ReportService::response).getContent(),
-        page,
-        size,
+        result.getNumber(),
+        result.getSize(),
         result.getTotalElements(),
         result.getTotalPages());
   }
@@ -72,12 +82,7 @@ public class ReportService {
   public ReportResponse details(UUID id, String subject, boolean admin) {
     return reports
         .findById(id)
-        .filter(
-            report ->
-                admin
-                    || report.getStatus() != ReportStatus.REJECTED
-                    || (report.getAuthor() != null
-                        && report.getAuthor().getId().toString().equals(subject)))
+        .filter(report -> report.isVisibleTo(subject, admin))
         .map(ReportService::response)
         .orElseThrow(() -> new ApiException(ErrorCode.REPORT_NOT_FOUND));
   }
