@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BACKEND="$ROOT/PLOMBA/plomba"
 MOBILE="$ROOT/mobile"
+WEB="$ROOT/web"
 JAVA_VERSION=25
 
 # Homebrew can install CocoaPods without linking it, so look in its own folder too.

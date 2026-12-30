@@ -31,12 +31,17 @@ ios:
 phone platform="":
     @scripts/dev/phone.sh {{ quote(platform) }}
 
+# Start the admin and manager web panel on http://localhost:5173 (needs `just dev` in another terminal)
+[doc("Start the admin and manager web panel on http://localhost:5173")]
+panel:
+    cd web && npm run dev
+
 # Preview the app in a browser (UI only, Google sign-in does not work there)
 web:
     cd mobile && npx expo start --web --port 8090
 
 # Run all tests
-test: test-backend test-mobile
+test: test-backend test-mobile test-web
 
 # Run backend tests, including the PostGIS ones when the branch has them
 test-backend:
@@ -47,6 +52,10 @@ test-backend:
 [doc("Run mobile tests and the type check")]
 test-mobile:
     cd mobile && npm test -- --no-watchman && npm run typecheck
+
+# Run web panel tests and the type check
+test-web:
+    cd web && npm test && npm run typecheck
 
 # Format Java code
 fmt:
