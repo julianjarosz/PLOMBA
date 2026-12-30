@@ -10,6 +10,8 @@ src/
   config.ts                 # EXPO_PUBLIC_* environment variables
   theme.ts                  # Design tokens from Figma
   api/client.ts             # API client, token refresh, RFC 9457 problem+json errors
+  api/usePagedList.ts       # Paged list state (load more, refresh, errors)
+  api/errorMessage.ts       # User messages for API error codes
   auth/tokenStore.ts        # Access token in memory, refresh token in SecureStore
   auth/googleSignIn.ts      # Native Google Sign-In (iOS/Android)
   auth/googleSignIn.web.ts  # Stub for web UI preview
@@ -18,6 +20,8 @@ src/
   components/GoogleButton.tsx
   screens/LoginScreen.tsx
   screens/HomeScreen.tsx
+  screens/SpacesScreen.tsx        # Places open for proposals
+  screens/SpaceDetailsScreen.tsx  # Place details, proposals and proposal form
 __tests__/client.test.ts    # API client unit tests
 ```
 

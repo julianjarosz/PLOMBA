@@ -19,6 +19,54 @@ export type Me = {
   role: Role;
 };
 
+export type ReportStatus =
+  | 'PUBLISHED'
+  | 'OPEN_FOR_PROPOSALS'
+  | 'REJECTED'
+  | 'AWAITING_REALIZATION'
+  | 'AWAITING_VERIFICATION'
+  | 'COMPLETED';
+
+export type Report = {
+  id: string;
+  authorId: string | null;
+  description: string;
+  latitude: number;
+  longitude: number;
+  district: string | null;
+  status: ReportStatus;
+  createdAt: string;
+  updatedAt: string;
+  photoKeys: string[];
+};
+
+export type ProposalStatus =
+  | 'PENDING'
+  | 'ACCEPTED'
+  | 'REJECTED'
+  | 'WITHDRAWN'
+  | 'AWAITING_VERIFICATION'
+  | 'COMPLETED';
+
+export type Proposal = {
+  id: string;
+  reportId: string;
+  authorId: string | null;
+  title: string;
+  description: string;
+  status: ProposalStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Page<T> = {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
 /** Błąd API w formacie application/problem+json. Front reaguje na `code`, nie na `detail`. */
 export class ApiError extends Error {
   constructor(
@@ -104,13 +152,19 @@ export function refreshTokens(): Promise<void> {
   return refreshInFlight;
 }
 
-/** GET z access tokenem; przy wygasłym tokenie odświeża go raz i ponawia zapytanie. */
-export async function authorizedGet<T>(path: string): Promise<T> {
+/** Zapytanie z access tokenem; przy wygasłym tokenie odświeża go raz i ponawia zapytanie. */
+async function authorizedRequest<T>(path: string, body?: unknown): Promise<T> {
   if (!tokenStore.getAccess()) await refreshTokens();
 
   const send = () =>
     fetch(`${API_URL}${path}`, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${tokenStore.getAccess()}` },
+      method: body === undefined ? 'GET' : 'POST',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${tokenStore.getAccess()}`,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
 
   let res = await send();
@@ -129,6 +183,28 @@ export async function authorizedGet<T>(path: string): Promise<T> {
     throw error;
   }
   return (await res.json()) as T;
+}
+
+export function authorizedGet<T>(path: string): Promise<T> {
+  return authorizedRequest<T>(path);
+}
+
+/** GET /api/reports – miejsca, do których można zgłaszać projekty. */
+export function getOpenSpaces(page: number): Promise<Page<Report>> {
+  return authorizedGet(`/api/reports?status=OPEN_FOR_PROPOSALS&page=${page}&size=20`);
+}
+
+/** GET /api/reports/{id}/proposals – propozycje do miejsca, od najnowszej. */
+export function getProposals(reportId: string, page: number): Promise<Page<Proposal>> {
+  return authorizedGet(`/api/reports/${encodeURIComponent(reportId)}/proposals?page=${page}&size=20`);
+}
+
+/** POST /api/reports/{id}/proposals – nowa propozycja zagospodarowania. */
+export function createProposal(
+  reportId: string,
+  proposal: { title: string; description: string },
+): Promise<Proposal> {
+  return authorizedRequest(`/api/reports/${encodeURIComponent(reportId)}/proposals`, proposal);
 }
 
 /** GET /api/me – zalogowany użytkownik. */

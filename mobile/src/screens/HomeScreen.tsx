@@ -12,7 +12,7 @@ const ROLE_LABEL: Record<Role, string> = {
 };
 
 // Ekran po zalogowaniu: dane z GET /api/me (backend → baza danych).
-export function HomeScreen() {
+export function HomeScreen({ onOpenSpaces }: { onOpenSpaces: () => void }) {
   const { user, signOut } = useAuth();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
@@ -36,6 +36,17 @@ export function HomeScreen() {
         <Text style={styles.label}>Rola</Text>
         <Text style={styles.value}>{ROLE_LABEL[user.role]}</Text>
       </View>
+      {/* Projekty zgłasza tylko mieszkaniec (ADR 1). */}
+      {user.role === 'CITIZEN' ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onOpenSpaces}
+          style={({ pressed }) => [styles.artist, pressed && styles.pressed]}
+        >
+          <Text style={styles.artistTitle}>Przestrzenie do zagospodarowania</Text>
+          <Text style={styles.artistText}>Znajdź miejsce i zaproponuj swój projekt.</Text>
+        </Pressable>
+      ) : null}
       <Pressable
         accessibilityRole="button"
         onPress={onSignOut}
@@ -54,6 +65,9 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderColor: colors.gray200, borderRadius: 16, padding: 16, gap: 4 },
   label: { fontSize: 13, color: colors.gray600, marginTop: 8 },
   value: { fontSize: 16, color: colors.black },
+  artist: { backgroundColor: colors.purpleNight, borderRadius: 16, padding: 20, gap: 4 },
+  artistTitle: { fontSize: 18, fontWeight: '700', color: colors.white },
+  artistText: { fontSize: 15, color: colors.white },
   button: {
     marginTop: 'auto',
     height: 52,
