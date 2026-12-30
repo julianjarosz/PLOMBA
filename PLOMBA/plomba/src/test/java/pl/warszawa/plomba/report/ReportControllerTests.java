@@ -74,9 +74,35 @@ class ReportControllerTests {
     mvc.perform(get("/api/reports").with(owner)).andExpect(jsonPath("$.totalElements").value(0));
     mvc.perform(get("/api/me/reports").with(owner)).andExpect(jsonPath("$.totalElements").value(1));
     mvc.perform(get("/api/reports").with(admin)).andExpect(jsonPath("$.totalElements").value(1));
+    mvc.perform(get("/api/reports?status=REJECTED").with(owner))
+        .andExpect(jsonPath("$.totalElements").value(0));
+    mvc.perform(get("/api/reports?status=REJECTED").with(admin))
+        .andExpect(jsonPath("$.totalElements").value(1));
     mvc.perform(get("/api/reports/{id}", report).with(jwt())).andExpect(status().isNotFound());
     mvc.perform(get("/api/reports/{id}", report).with(owner)).andExpect(status().isOk());
     mvc.perform(get("/api/reports/{id}", report).with(admin)).andExpect(status().isOk());
+  }
+
+  @Test
+  @Transactional
+  void filtersReportsByStatus() throws Exception {
+    var owner = users.saveAndFlush(new AppUser("owner", "owner@example.org", "Owner")).getId();
+    var auth = jwt().jwt(j -> j.subject(owner.toString()));
+    for (int i = 0; i < 2; i++) {
+      mvc.perform(
+          post("/api/reports")
+              .with(auth)
+              .contentType("application/json")
+              .content("{\"description\":\"Wall\",\"latitude\":52.2,\"longitude\":21.1}"));
+    }
+    entityManager.flush();
+    entityManager.clear();
+    var open = db.queryForList("SELECT id FROM reports", UUID.class).getFirst();
+    db.update("UPDATE reports SET status = 'OPEN_FOR_PROPOSALS' WHERE id = ?", open);
+    mvc.perform(get("/api/reports?status=OPEN_FOR_PROPOSALS").with(auth))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.totalElements").value(1))
+        .andExpect(jsonPath("$.content[0].id").value(open.toString()));
   }
 
   @ParameterizedTest
@@ -101,7 +127,8 @@ class ReportControllerTests {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"/api/reports/not-a-uuid", "/api/reports?page=text"})
+  @ValueSource(
+      strings = {"/api/reports/not-a-uuid", "/api/reports?page=text", "/api/reports?status=OPEN"})
   void rejectsMalformedInput(String path) throws Exception {
     mvc.perform(get(path).with(jwt()))
         .andExpect(status().isBadRequest())

@@ -38,9 +38,10 @@ public class ReportController {
   @GetMapping("/api/reports")
   public PageResponse<ReportResponse> all(
       Authentication authentication,
+      @RequestParam(required = false) ReportStatus status,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int size) {
-    return reports.list(Optional.empty(), isAdmin(authentication), page, size);
+    return reports.list(Optional.ofNullable(status), isAdmin(authentication), page, size);
   }
 
   @GetMapping("/api/me/reports")
@@ -49,7 +50,7 @@ public class ReportController {
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int size) {
     UUID author = UUID.fromString(jwt.getSubject());
-    return reports.list(Optional.of(author), false, page, size);
+    return reports.listByAuthor(author, page, size);
   }
 
   @GetMapping("/api/reports/{id}")

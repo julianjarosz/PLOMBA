@@ -57,6 +57,13 @@ public class Report {
     photos.add(new ReportPhoto(this, objectKey));
   }
 
+  /** Rejected reports are visible only to their author and administrators. */
+  public boolean isVisibleTo(String subject, boolean admin) {
+    return admin
+        || status != ReportStatus.REJECTED
+        || (author != null && author.getId().toString().equals(subject));
+  }
+
   public UUID getId() {
     return id;
   }

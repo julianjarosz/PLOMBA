@@ -13,6 +13,8 @@ servers:
 tags:
   - name: reports
     description: Urban issue reports
+  - name: proposals
+    description: Project proposals for reported places
   - name: auth
     description: Google sign-in and session tokens
   - name: users
@@ -25,8 +27,14 @@ paths:
     get:
       tags: [reports]
       operationId: listReports
-      summary: List all reports, newest first
+      summary: List reports, newest first
+      description: Without the status filter, REJECTED reports are visible only to administrators. Filtering by REJECTED gives other users an empty list.
       parameters:
+        - name: status
+          in: query
+          description: Return only reports with this status. Use OPEN_FOR_PROPOSALS for places available to artists.
+          schema:
+            $ref: '#/components/schemas/ReportStatus'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
       responses:
@@ -70,6 +78,81 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/reports/{id}/proposals:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Report ID
+        schema: { type: string, format: uuid }
+    post:
+      tags: [proposals]
+      operationId: createProposal
+      summary: Propose a project for a reported place
+      description: Only for users with the CITIZEN role. The report must have status OPEN_FOR_PROPOSALS.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProposalRequest'
+      responses:
+        '201':
+          description: Proposal created with status PENDING
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proposal'
+        '400':
+          description: Missing or blank title or description (INVALID_PROPOSAL), or invalid UUID or malformed body (BAD_REQUEST)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/ProposalUnauthorized'
+        '403':
+          description: The user is not a citizen (ACCESS_DENIED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          $ref: '#/components/responses/ReportNotFound'
+        '409':
+          description: The report does not accept proposals (REPORT_NOT_OPEN_FOR_PROPOSALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      tags: [proposals]
+      operationId: listReportProposals
+      summary: List proposals for a report, newest first
+      description: |
+        Citizens do not see REJECTED and WITHDRAWN proposals of other users.
+        Managers and administrators see all proposals.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Proposals ordered by createdAt descending, then id descending. Pages beyond the end have empty content.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProposalPage'
+        '400':
+          $ref: '#/components/responses/InvalidReportRequest'
+        '401':
+          $ref: '#/components/responses/ProposalUnauthorized'
+        '404':
+          $ref: '#/components/responses/ReportNotFound'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -264,14 +347,55 @@ components:
         longitude: { type: number, format: double }
         district: { type: [string, 'null'] }
         status:
-          type: string
-          enum: [PUBLISHED, OPEN_FOR_PROPOSALS, REJECTED, AWAITING_REALIZATION, AWAITING_VERIFICATION, COMPLETED]
+          $ref: '#/components/schemas/ReportStatus'
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         photoKeys:
           type: array
           description: Storage object keys of report photos in upload order
           items: { type: string }
+
+    ReportStatus:
+      type: string
+      enum: [PUBLISHED, OPEN_FOR_PROPOSALS, REJECTED, AWAITING_REALIZATION, AWAITING_VERIFICATION, COMPLETED]
+
+    CreateProposalRequest:
+      type: object
+      required: [title, description]
+      properties:
+        title: { type: string, minLength: 1, example: Mural with birds }
+        description: { type: string, minLength: 1 }
+
+    ProposalPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Proposal'
+        page: { type: integer, minimum: 0 }
+        size: { type: integer, minimum: 1, maximum: 100 }
+        totalElements: { type: integer, format: int64, minimum: 0 }
+        totalPages: { type: integer, format: int64, minimum: 0 }
+
+    Proposal:
+      type: object
+      required: [id, reportId, authorId, title, description, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        reportId: { type: string, format: uuid }
+        authorId:
+          type: [string, 'null']
+          format: uuid
+          description: Null when the author deleted their account
+        title: { type: string }
+        description: { type: string }
+        status:
+          type: string
+          enum: [PENDING, ACCEPTED, REJECTED, WITHDRAWN, AWAITING_VERIFICATION, COMPLETED]
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
 
     GoogleLoginRequest:
       type: object
@@ -329,7 +453,9 @@ components:
       enum:
         - TOKEN_REQUIRED
         - INVALID_PAGINATION
+        - INVALID_PROPOSAL
         - REPORT_NOT_FOUND
+        - REPORT_NOT_OPEN_FOR_PROPOSALS
         - INVALID_GOOGLE_TOKEN
         - INVALID_REFRESH_TOKEN
         - REFRESH_TOKEN_EXPIRED
@@ -364,13 +490,25 @@ components:
 
   responses:
     InvalidReportRequest:
-      description: Invalid UUID or number (BAD_REQUEST) or pagination outside allowed bounds (INVALID_PAGINATION)
+      description: Invalid UUID, number or status (BAD_REQUEST) or pagination outside allowed bounds (INVALID_PAGINATION)
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     ReportUnauthorized:
       description: Missing or invalid access token, or unknown current user for personal reports
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ProposalUnauthorized:
+      description: Missing or invalid access token, or (when creating) the user no longer exists
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ReportNotFound:
+      description: Report does not exist or is not visible to the user (REPORT_NOT_FOUND)
       content:
         application/problem+json:
           schema:
